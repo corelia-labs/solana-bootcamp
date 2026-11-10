@@ -1,3 +1,4 @@
+import "./polyfills";
 import { StrictMode, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { AnchorProvider, Program, type Idl } from "@anchor-lang/core";
