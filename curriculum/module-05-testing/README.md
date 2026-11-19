@@ -32,7 +32,7 @@ Chọn và triển khai đúng tầng test cho pure logic, account constraints v
 
 ## Code lab đang có trong repo
 
-- [PDA Counter tests](../../projects/pda-counter/final/tests/pda-counter.ts): state transition và error cases.
+- [PDA Counter tests](../../projects/pda-counter/final/tests/anchor/pda-counter.ts): state transition và error cases.
 - [Security CTF](../../exercises/security-ctf/README.md): viết regression test sau khi vá lỗ hổng.
 
 ### Preview sau Module 6

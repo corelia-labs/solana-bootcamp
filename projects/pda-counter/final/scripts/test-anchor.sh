@@ -12,4 +12,6 @@ fi
 cd "$project_dir"
 # Anchor 1.x báo lỗi khi declare_id! lệch với program keypair trong target/deploy.
 anchor keys sync
-ANCHOR_WALLET="$test_wallet" anchor test --provider.wallet "$test_wallet"
+# Surfpool (mặc định của Anchor 1.x) không cấp SOL cho ví tạm này, nên dùng
+# solana-test-validator: nó cấp sẵn SOL cho ví của provider.
+ANCHOR_WALLET="$test_wallet" anchor test --validator legacy --provider.wallet "$test_wallet"

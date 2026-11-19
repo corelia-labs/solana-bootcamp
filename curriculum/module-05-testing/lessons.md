@@ -70,7 +70,7 @@ expect(state.value.toNumber()).to.equal(0);
 
 Không dùng “transaction không throw” làm assertion duy nhất. Với instruction thay đổi balance, hãy đọc balance trước/sau. Với instruction đóng account, assert `getAccountInfo(address) === null`.
 
-Xem code hoàn chỉnh tại [PDA Counter final tests](../../projects/pda-counter/final/tests/pda-counter.ts).
+Xem code hoàn chỉnh tại [PDA Counter final tests](../../projects/pda-counter/final/tests/anchor/pda-counter.ts).
 
 ## 5.4 LiteSVM test đầu tiên
 
