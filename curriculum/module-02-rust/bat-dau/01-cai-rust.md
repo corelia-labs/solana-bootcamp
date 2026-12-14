@@ -6,9 +6,9 @@ Cả module gõ lệnh trong terminal, cửa sổ gõ lệnh bằng chữ:
 
 - **macOS:** app Terminal, mở bằng Spotlight (⌘ + Space, gõ "Terminal").
 - **Linux:** app Terminal của bản phân phối.
-- **Windows:** chọn một trong ba. **Git Bash** cài kèm [Git for Windows](https://git-scm.com/download/win), gõ lệnh y hệt bài; **WSL** là Linux chạy trong Windows, cũng gõ y hệt; **PowerShell** có sẵn, lệnh `cargo` và `rustup` chạy bình thường nhưng vài lệnh shell khác cú pháp.
+- **Windows:** chọn một trong ba. **Git Bash** cài kèm [Git for Windows](https://git-scm.com/download/win), gõ lệnh y hệt bài; **[WSL](https://learn.microsoft.com/en-us/windows/wsl/install)** là Linux chạy trong Windows, cũng gõ y hệt; **PowerShell** có sẵn, lệnh `cargo` và `rustup` chạy bình thường nhưng vài lệnh shell khác cú pháp.
 
-Vào [rust-lang.org](https://rust-lang.org), bấm **Install** ở menu trên cùng. Trang tự nhận ra hệ điều hành và hiện cách cài phù hợp.
+Vào [rust-lang.org](https://rust-lang.org), bấm **Install** ở menu trên cùng (trang [Install Rust](https://www.rust-lang.org/tools/install)). Trang tự nhận ra hệ điều hành và hiện cách cài phù hợp.
 
 Trên macOS, Linux hoặc WSL, trang hiện một lệnh. Copy, dán vào terminal và chạy:
 
@@ -47,9 +47,9 @@ Hello, world!
 
 ## 3. Cài extension cho VSCode
 
-Mở VSCode, vào tab Extensions và cài:
+Mở [VSCode](https://code.visualstudio.com/), vào tab Extensions và cài:
 
-- **rust-analyzer** (nhà phát hành rust-lang): bắt buộc. Gợi ý code, báo lỗi ngay khi gõ, hiện tài liệu khi rê chuột. Không cài extension tên "Rust" cũ đã ngừng phát triển.
+- **[rust-analyzer](https://rust-analyzer.github.io/book/vs_code.html)** (nhà phát hành rust-lang): bắt buộc. Gợi ý code, báo lỗi ngay khi gõ, hiện tài liệu khi rê chuột. Không cài extension tên "Rust" cũ đã ngừng phát triển.
 - **Even Better TOML:** nên có, giúp đọc `Cargo.toml` dễ hơn.
 
 Ngoài Rust, VSCode và git để tải repo, module không cần cài thêm gì. Thư viện như tokio hay sha2 được Cargo tự tải khi project cần.
@@ -74,7 +74,7 @@ Lưu file. Trong terminal vẫn ở `hello_rust`, chạy lại `cargo run`. Th�
 - Không tìm thấy cargo: mở lại Terminal sau khi cài.
 - Lỗi linker/cc trên macOS: chạy `xcode-select --install`, hoàn tất cài rồi thử lại.
 - Lỗi linker/cc trên Ubuntu: chạy `sudo apt update` rồi `sudo apt install build-essential`.
-- Windows báo thiếu `link.exe`: cài Visual Studio C++ Build Tools rồi mở lại terminal.
+- Windows báo thiếu `link.exe`: cài Visual Studio C++ Build Tools (xem [hướng dẫn của rustup](https://rust-lang.github.io/rustup/installation/windows-msvc.html)) rồi mở lại terminal.
 - Không tìm thấy Cargo.toml: chuyển terminal vào thư mục hello_rust.
 - Nếu hello_rust đã tồn tại: dùng lại bằng `cd hello_rust`, không cần cargo new lần nữa.
 - <a id="phien-ban"></a>`rustc --version` không ra 1.89.0: chạy lại `rustup default 1.89.0`. Trong repo bootcamp, rust-toolchain.toml cũng tự chọn 1.89.0.

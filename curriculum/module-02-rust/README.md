@@ -43,6 +43,16 @@ Module không giải thích lại những phần sau:
 
 Cần cài: Rust qua rustup, VSCode với extension rust-analyzer (nên thêm Even Better TOML), và git để tải repo. Chi tiết từng hệ điều hành ở [bài cài đặt](./bat-dau/01-cai-rust.md). Repo dùng Rust **1.89.0** qua `rust-toolchain.toml`. Module này không cần ví hoặc RPC.
 
+## Tài liệu tham khảo
+
+- [The Rust Programming Language (Rust Book)](https://doc.rust-lang.org/book/): sách chính thức. Các chương gần với module: [kiểu dữ liệu](https://doc.rust-lang.org/book/ch03-02-data-types.html), [ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html), [xử lý lỗi](https://doc.rust-lang.org/book/ch09-00-error-handling.html), [generics, traits, lifetimes](https://doc.rust-lang.org/book/ch10-00-generics.html), [test](https://doc.rust-lang.org/book/ch11-00-testing.html), [async/await](https://doc.rust-lang.org/book/ch17-00-async-await.html).
+- [Rust by Example](https://doc.rust-lang.org/rust-by-example/): ví dụ ngắn chạy được cho từng cú pháp.
+- [Tài liệu thư viện chuẩn (std)](https://doc.rust-lang.org/std/): tra `Vec`, `HashMap`, `Option`, `Result`, `checked_add`.
+- [Bảng mã lỗi compiler](https://doc.rust-lang.org/error_codes/error-index.html): tra E0308, E0382, E0502 gặp trong bài.
+- [The Cargo Book](https://doc.rust-lang.org/cargo/): `Cargo.toml`, dependencies, [ghim phiên bản bằng `=`](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html).
+- [Tokio Tutorial](https://tokio.rs/tokio/tutorial): học tiếp async sau project vé sự kiện.
+- [Rust Playground](https://play.rust-lang.org/): chạy thử Rust trên trình duyệt, không cần cài.
+
 ## Điều hướng
 
 Module trước: [Module 1](../module-01-orientation/README.md) · Module tiếp theo: [Module 3](../module-03-solana-mental-model/README.md) · [Bản đồ phụ thuộc](../../docs/module-dependencies.md)

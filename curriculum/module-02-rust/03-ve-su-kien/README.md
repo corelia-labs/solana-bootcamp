@@ -30,7 +30,7 @@ sha2 = "=0.10.9"
 tokio = { version = "=1.48.0", features = ["rt", "macros", "time"] }
 ```
 
-Tokio lo runtime và timer async; sha2 cung cấp SHA-256. `features` bật phần cần dùng; `=` giữ đúng phiên bản cho bài này. Lần build đầu cần internet tải thư viện. Mọi lệnh tiếp theo chạy tại `practice`.
+[Tokio](https://docs.rs/tokio/1.48.0/tokio/) lo runtime và timer async; [sha2](https://docs.rs/sha2/0.10.9/sha2/) cung cấp SHA-256. `features` bật phần cần dùng; `=` giữ đúng phiên bản cho bài này. Lần build đầu cần internet tải thư viện. Mọi lệnh tiếp theo chạy tại `practice`.
 
 <a id="ticket-1"></a>
 ## Bước 1 — Chờ một nguồn khách

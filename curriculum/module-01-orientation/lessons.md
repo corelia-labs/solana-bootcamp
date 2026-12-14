@@ -4,9 +4,9 @@ Hướng dẫn dùng baseline trong [setup guide](../../docs/setup.md). Các com
 
 ## 1.1 Setup Development Environment
 
-**Đoạn video:** 00:00–02:46.
+**Đoạn video:** 00:00–02:26.
 
-Cài công cụ theo [setup guide](../../docs/setup.md): macOS dùng Xcode Command Line Tools; Linux dùng build dependencies của distro; Windows dùng WSL2 Ubuntu. Trên Windows, chạy toàn bộ Rust, Solana, Anchor, Node và pnpm trong WSL, không trộn binary Windows/Linux.
+Video cài bằng lệnh một dòng trong [Quickstart của docs Solana](https://solana.com/developers/docs/quickstart) (cài từng công cụ: [Install dependencies](https://solana.com/docs/intro/installation/dependencies)); lệnh đó ra phiên bản khác baseline của khóa (xem [nâng cấp từ bản cài theo video cũ](../../docs/setup.md#nâng-cấp-từ-bản-cài-theo-video-cũ)). Cài công cụ theo [setup guide](../../docs/setup.md): macOS dùng Xcode Command Line Tools; Linux dùng build dependencies của distro; Windows dùng WSL2 Ubuntu. Trên Windows, chạy toàn bộ Rust, Solana, Anchor, Node và pnpm trong WSL, không trộn binary Windows/Linux.
 
 Chạy các lệnh kiểm tra từ terminal dùng cho khóa học:
 
@@ -19,13 +19,15 @@ node --version
 pnpm --version
 ```
 
+Mỗi công cụ một việc: Rust để viết program; Solana CLI tạo ví, xem số dư, chọn cluster và deploy; Anchor CLI tạo project, build và test; [Surfpool](https://surfpool.run) là validator chạy trên máy để test local; Node.js chạy test và client TypeScript.
+
 **Kết quả mong đợi:** từng command chạy được và version khớp bảng baseline trong setup guide. Nếu không khớp, kiểm tra `PATH`, toolchain/AVM và [troubleshooting](../../docs/troubleshooting.md) trước khi tiếp tục. Không cài `latest` để thử sửa lỗi.
 
 **Thực hành:** lưu hệ điều hành, terminal và sáu version output. Toolchain của project mẫu được khóa thêm ở lesson 1.3 vì project nằm bên ngoài repo.
 
 ## 1.2 Wallet & Devnet
 
-**Đoạn video:** 02:46–06:58.
+**Đoạn video:** 02:26–06:26.
 
 Tạo wallet riêng để học theo [wallet và Devnet](../../docs/setup.md#wallet-và-devnet). Chỉ chạy lệnh tạo wallet nếu file chưa tồn tại; nếu đã tạo, dùng lại file đó, không ghi đè.
 
@@ -44,13 +46,13 @@ solana balance --url devnet
 
 **Kết quả mong đợi:** RPC là Devnet, keypair path là wallet học tập và balance có Devnet SOL. Nếu airdrop bị giới hạn, dùng [faucet Solana chính thức](https://faucet.solana.com/) theo troubleshooting. Lượng SOL cần cho deploy/IDL phụ thuộc kích thước program và phí; nếu thiếu balance, bổ sung Devnet SOL rồi chạy lại bước bị lỗi.
 
-Mở [Solana Explorer](https://explorer.solana.com/?cluster=devnet), chọn Devnet và tìm public wallet address. Public key dùng để tìm account; keypair file dùng để ký và không được chia sẻ. Không dùng ví hoặc SOL mainnet cho bài này.
+Mở [Solana Explorer](https://explorer.solana.com/?cluster=devnet), chọn Devnet và tìm public wallet address. Public key dùng để tìm account; keypair file dùng để ký và không được chia sẻ. Video có câu ở Devnet chưa cần quan tâm nhiều tới seed phrase; bài 1.6 nói lại: dù là ví Devnet, giữ recovery phrase và file keypair như ví thật, không dán vào chat, không đưa lên GitHub. Không dùng ví hoặc SOL mainnet cho bài này.
 
 **Thực hành:** lưu public address và link Explorer có `cluster=devnet`; không lưu seed phrase hoặc nội dung keypair trong báo cáo.
 
 ## 1.3 Your First Anchor Project
 
-**Đoạn video:** 06:58–11:52.
+**Đoạn video:** 06:26–11:28.
 
 ### Tạo project ngoài repository
 
@@ -100,7 +102,7 @@ Giữ lockfiles đã tạo để lần cài sau dùng cùng dependency. `anchor 
 ### Đọc cấu trúc và test local
 
 - `Anchor.toml`: workspace, địa chỉ program, cluster, wallet và test command.
-- `programs/hello-solana/src/lib.rs`: source Rust, có instruction mẫu `initialize`.
+- `programs/hello-solana/src/lib.rs`: source Rust, có instruction mẫu `initialize`. `declare_id!` là Program ID; mỗi hàm public trong module `#[program]` là một instruction. Struct `Initialize` có `#[derive(Accounts)]` là danh sách account instruction cần dùng (ở đây trống), không phải "dữ liệu truyền vào" như video nói (bài 1.6 đính chính).
 - `tests/hello-solana.ts`: test TypeScript gọi instruction mẫu và in signature.
 - `app/`: nơi dành cho frontend; chưa cần viết ở module này.
 - `target/idl/` và `target/types/`: interface và type sinh ra sau build.
@@ -129,7 +131,7 @@ Solana CLI ở lesson 1.2 đang chọn Devnet, nhưng Anchor ở bước này ch
 
 ## 1.4 Deploy & Upgrade Program on Devnet
 
-**Đoạn video:** 11:52–17:15.
+**Đoạn video:** 11:28–15:45.
 
 ### Đồng bộ cấu hình trước deploy
 
@@ -171,6 +173,8 @@ solana balance --url devnet
 anchor program deploy --provider.cluster devnet
 ```
 
+Nếu command báo thiếu SOL (trong video cần khoảng 1,23 SOL trong khi ví có 1 SOL), đó không phải phí giao dịch mà là khoản ký quỹ cho account chứa file `.so` (khoảng 176 KB); file càng lớn, ký quỹ càng nhiều, và đóng program thì nhận lại. Con số của bạn có thể khác video vì mức ký quỹ mỗi byte của mạng đã thay đổi. Xin thêm SOL ở [faucet](https://faucet.solana.com/) rồi chạy lại. Trong video, Program ID sau deploy khác `declare_id!` vì địa chỉ lấy từ keypair trong `target/deploy`; video sửa tay rồi build lại, còn ở đây `anchor keys sync` đã làm việc đó trước khi build.
+
 **Kết quả mong đợi:** command báo deploy thành công trên Devnet và Program ID khớp `anchor keys list`. Ghi lại địa chỉ này. Trong các command bên dưới, đặt biến bằng public Program ID của bạn:
 
 ```bash
@@ -196,19 +200,19 @@ anchor program upgrade "$BOOTCAMP_PROGRAM_ID" --program-filepath target/deploy/h
 solana program show "$BOOTCAMP_PROGRAM_ID" --url devnet
 ```
 
-**Kết quả mong đợi:** upgrade thành công, Program ID không đổi; deployment slot được cập nhật. Wallet cần là upgrade authority. Lesson 1.5 sẽ gọi `initialize` và kiểm tra log mới để xác nhận phiên bản sau upgrade.
+**Kết quả mong đợi:** upgrade thành công, Program ID không đổi; deployment slot được cập nhật. Wallet cần là upgrade authority. Upgrade cũng cần SOL gần bằng lúc deploy: file `.so` mới được tải lên một buffer account tạm, cần ký quỹ; upgrade xong buffer được đóng và SOL quay về ví. Xem [Program Deployment](https://solana.com/docs/core/programs/program-deployment). Lesson 1.5 sẽ gọi `initialize` và kiểm tra log mới để xác nhận phiên bản sau upgrade.
 
 **Thực hành:** lưu output deploy/upgrade và public Program ID. Giữ program keypair để tiếp tục cùng địa chỉ; không đổi authority hoặc tạo program mới trong bài này.
 
 ## 1.5 Explorer, IDL & Devnet Testing
 
-**Đoạn video:** 17:15–22:04.
+**Đoạn video:** 15:45–20:32.
 
 ### Kiểm tra Explorer và IDL local
 
 Trên [Explorer Devnet](https://explorer.solana.com/?cluster=devnet), tìm Program ID của bạn và xác nhận đây là executable program. Link program và wallet phải chọn Devnet.
 
-Mở `target/idl/hello_solana.json`: `address` phải khớp Program ID; phần `instructions` có `initialize`. IDL mô tả interface để client gọi program, không phải binary `.so`. Ở module này chỉ cần đọc địa chỉ và instruction; cách viết account/constraint sẽ học sau.
+Mở `target/idl/hello_solana.json`: `address` phải khớp Program ID; phần `instructions` có `initialize`. IDL mô tả interface để client gọi program, không phải binary `.so`; xem [IDL trong docs Anchor](https://www.anchor-lang.com/docs/basics/idl). Ở module này chỉ cần đọc địa chỉ và instruction; cách viết account/constraint sẽ học sau.
 
 ### Đọc IDL trên Devnet
 
@@ -243,9 +247,23 @@ Mở signature trên Explorer Devnet, kiểm tra transaction thành công, Progr
 
 **Thực hành:** lưu link program, signature/link test Devnet, kết quả đối chiếu IDL và test output.
 
+## 1.6 Module 1 Recap
+
+**Đoạn video:** 20:32–26:56.
+
+Bài tổng hợp đi lại lesson 1.1–1.5, giải thích vì sao làm từng bước và đọc lệnh theo Anchor 1.2.1. Không có command mới. Ba chỗ video 1.1–1.5 nói chưa chuẩn được nói lại:
+
+| Trong video | Cách hiểu đúng |
+| --- | --- |
+| 1.2: ở Devnet chưa cần quan tâm seed phrase | Giữ recovery phrase và file keypair như ví thật, kể cả ví Devnet |
+| 1.3: struct `Initialize` là dữ liệu truyền vào | `#[derive(Accounts)]` là danh sách account của instruction |
+| 1.5: chạy `anchor idl init` | Từ Anchor 1.0, deploy tự tải IDL; dùng `anchor idl fetch` để kiểm tra, `anchor idl upgrade` khi interface đổi, chỉ `idl init` khi đã deploy với `--no-idl` |
+
+Các ý cần nhớ: `anchor build` sinh file `.so`, IDL và program keypair (mất keypair thì lần deploy sau ra địa chỉ khác); `anchor test` bật Surfpool, deploy lên mạng local, chạy test và in signature, nên signature local không tra được trên Explorer Devnet; deploy cần ký quỹ, upgrade đi qua buffer account và trả SOL lại; IDL giống tài liệu API của program.
+
 ## Lab cuối module
 
-Hoàn thành tuần tự lesson 1.1–1.5 trên cùng project mẫu và [setup checklist](./setup-checklist.md). Mỗi bước cần có kết quả mong đợi trước khi chuyển bước; khi lỗi, dùng [troubleshooting](../../docs/troubleshooting.md) và [quy trình xử lý sai khác](../module-00-orientation/lessons.md#05-video-documentation--tool-versions).
+Hoàn thành tuần tự lesson 1.1–1.5 trên cùng project mẫu (lesson 1.6 chỉ tổng hợp) và [setup checklist](./setup-checklist.md). Mỗi bước cần có kết quả mong đợi trước khi chuyển bước; khi lỗi, dùng [troubleshooting](../../docs/troubleshooting.md) và [quy trình xử lý sai khác](../module-00-orientation/lessons.md#04-video-documentation--tool-versions).
 
 Nộp một báo cáo ngắn gồm:
 
@@ -261,7 +279,7 @@ Không nộp seed phrase, keypair file hoặc nội dung `target/deploy/*-keypai
 
 ## Ghi chú cập nhật so với video
 
-Bản thử nghiệm chuyển bootcamp map sang Module 0, chọn pnpm khi init project, khóa toolchain trong project ngoài repo và tách test local/Devnet bằng cluster rõ ràng. Lab nay yêu cầu deploy, upgrade, IDL và test Devnet; checklist cũ chỉ yêu cầu build/test. Các khác biệt tiếp theo cần được ghi tại lesson bị ảnh hưởng theo [quy tắc video và docs](../module-00-orientation/lessons.md#05-video-documentation--tool-versions).
+Bản thử nghiệm chuyển bootcamp map sang Module 0, chọn pnpm khi init project, khóa toolchain trong project ngoài repo và tách test local/Devnet bằng cluster rõ ràng. Lab nay yêu cầu deploy, upgrade, IDL và test Devnet; checklist cũ chỉ yêu cầu build/test. Các khác biệt tiếp theo cần được ghi tại lesson bị ảnh hưởng theo [quy tắc video và docs](../module-00-orientation/lessons.md#04-video-documentation--tool-versions).
 
 ## Điều hướng
 

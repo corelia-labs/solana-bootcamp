@@ -220,6 +220,8 @@ fn main() {
 
 Chạy cargo run: vẫn là 68000đ và được tặng nước. Code đã dùng chung công thức cho hai món.
 
+**Thử:** thêm dấu `;` sau `gia * so_ly` rồi chạy `cargo run`. Compiler báo lỗi [E0308](https://doc.rust-lang.org/error_codes/E0308.html) `mismatched types`: hàm hứa trả `u32` nhưng dòng cuối có `;` nên không trả gì, kèm gợi ý `remove this semicolon`. Bỏ dấu `;` rồi chạy lại. Giải thích ở mục 5 của [bài Hàm](../khai-niem/functions.md).
+
 **Tự làm:** khách mua hai ly trà, vẫn hai cà phê. Sửa đúng lời gọi tính trà; tổng mới phải là 86000đ. Chỉ ra 18000 vào tham số nào, 2 vào tham số nào, và kết quả của hàm được giữ ở biến nào.
 
 [Bài giỏ hàng đầy đủ để học tiếp](./gio-hang-day-du.md) · [Tìm một bài khái niệm](../khai-niem/README.md) · [Về module](../README.md).

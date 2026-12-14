@@ -26,6 +26,15 @@ Xây agent có thể audit: đọc state, đề xuất action, đi qua determini
 
 Project: [AI Agent](../../projects/ai-agent-solana/README.md). Reference: [agent guardrails](../../notes/agents.md).
 
+## Tài liệu tham khảo
+
+Project của module chạy mock mode. Các trang video Module 17 dẫn tới cho đường lên Devnet:
+
+- [Agentic Payments](https://solana.com/developers/docs/payments/agentic-payments): agent trả tiền thật qua x402 hoặc MPP.
+- [x402 on Solana](https://solana.com/developers/docs/payments/agentic-payments/x402): viết x402 client thật cho agent. Trang hướng dẫn x402 V2 (header `PAYMENT-SIGNATURE`); `X-PAYMENT` là header của V1.
+- [Retrying Transactions](https://solana.com/developers/cookbook/transactions/retry): cách thử lại transaction cho execution adapter thật. Ví dụ trong trang dùng `@solana/web3.js`.
+- [simulateTransaction](https://solana.com/developers/docs/rpc/http/simulatetransaction): tham số của bước simulate trước khi gửi.
+
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 11, 15 và 16.

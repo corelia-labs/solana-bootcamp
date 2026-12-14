@@ -853,7 +853,9 @@ TREASURY_PROGRAM_ID=YOUR_PROGRAM_ID
 solana program show "$TREASURY_PROGRAM_ID" --url devnet
 ```
 
-`solana program show` in `Authority` là địa chỉ ví học tập: một khóa duy nhất đang có quyền upgrade.
+Giữ `cluster = "localnet"` trong `[provider]` và chỉ trỏ Devnet bằng cờ, để không lỡ chạy test tốn SOL. Trước khi deploy, `solana balance --url devnet` nên còn khoảng 3 SOL (video ước deploy tốn khoảng 1,5 SOL); thiếu thì lấy thêm ở [faucet.solana.com](https://faucet.solana.com/) rồi chạy lại.
+
+`solana program show` in `Authority` là địa chỉ ví học tập: một khóa duy nhất đang có quyền upgrade. Trên Devnet như vậy là đủ, miễn ghi rõ trong `SECURITY.md`. Production nên chuyển quyền này cho multisig như [Squads](https://docs.squads.so/main) bằng `solana program set-upgrade-authority`; thêm cờ `--final` thì program không bao giờ sửa được nữa, kể cả để vá lỗi, nên khóa học không chạy lệnh này. Chi tiết ở [Deploying Programs](https://solana.com/developers/docs/programs/deploying).
 
 ### 8b. Bằng chứng trên Devnet
 
@@ -861,7 +863,7 @@ solana program show "$TREASURY_PROGRAM_ID" --url devnet
 anchor test --provider.cluster devnet --skip-deploy
 ```
 
-`9 passing`, tốn khoảng 0,45 Devnet SOL mỗi lần (rent và SOL nạp cho vault). Mở Explorer ở cluster Devnet, dán Program ID, mở transaction `withdraw` có compute budget để xem log `withdraw 10000000 lamports`.
+`9 passing`, chậm hơn localnet, tốn khoảng 0,45 Devnet SOL mỗi lần (rent và SOL nạp cho vault). `--skip-deploy` vì program đã ở trên Devnet. Mở [Explorer ở cluster Devnet](https://explorer.solana.com/?cluster=devnet), dán Program ID, mở transaction `withdraw` có compute budget (hai instruction Compute Budget đứng trước) để xem log `withdraw 10000000 lamports`.
 
 ### 8c. `SECURITY.md`
 
@@ -888,4 +890,4 @@ Monitoring: log `withdraw … lamports to …`, `paused = …`; cảnh báo khi 
 Known limitations: upgrade authority và admin là một khóa; chưa có đổi approver; priority fee trần 10 000 micro-lamports.
 ```
 
-Đây là bản nộp của module: mỗi dòng của [security checklist](../../docs/security-checklist.md) trỏ tới constraint và test chứng minh nó.
+Đây là bản nộp của module: mỗi dòng của [security checklist](../../docs/security-checklist.md) trỏ tới constraint và test chứng minh nó. Sau khi commit, chạy `git rev-parse --short HEAD` và dán mã vào chỗ `COMMIT_HASH`. Trước khi launch thật, đặt file này cạnh Launch Checklist của trang [Production Readiness](https://solana.com/developers/docs/tools/production-readiness).

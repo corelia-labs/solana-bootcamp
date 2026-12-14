@@ -17,6 +17,7 @@ Hoàn thành [Module 0 — Bootcamp Orientation & Blockchain Basics](../module-0
 3. Your First Anchor Project
 4. Deploy & Upgrade Program on Devnet
 5. Explorer, IDL & Devnet Testing
+6. Module 1 Recap
 
 Phần Anchor chỉ giải thích đủ để làm theo chương trình mẫu. Rust, account model và Anchor chuyên sâu sẽ được học ở Module 2–4.
 
@@ -54,7 +55,15 @@ Minh chứng gồm version output, public wallet address, cây thư mục có ch
 
 ## Ghi chú cập nhật so với video
 
-Bản thử nghiệm tách phần định hướng sang Module 0 và mở rộng lab từ build/test sang deploy, upgrade, IDL và test Devnet. Hướng dẫn tạo project chọn pnpm để khớp baseline; test local và Devnet dùng cluster rõ ràng. Nếu video có thao tác khác, áp dụng [quy tắc video và docs](../module-00-orientation/lessons.md#05-video-documentation--tool-versions) và [setup guide](../../docs/setup.md).
+Bản thử nghiệm tách phần định hướng sang Module 0 và mở rộng lab từ build/test sang deploy, upgrade, IDL và test Devnet. Hướng dẫn tạo project chọn pnpm để khớp baseline; test local và Devnet dùng cluster rõ ràng. Nếu video có thao tác khác, áp dụng [quy tắc video và docs](../module-00-orientation/lessons.md#04-video-documentation--tool-versions) và [setup guide](../../docs/setup.md).
+
+## Tài liệu tham khảo
+
+- Docs của Solana mà video mở ở lesson 1.1: [Quickstart](https://solana.com/developers/docs/quickstart) (lệnh cài một dòng) và [Install dependencies](https://solana.com/docs/intro/installation/dependencies) (cài từng công cụ); phiên bản thì theo [setup guide](../../docs/setup.md).
+- [Solana Faucet](https://faucet.solana.com/) và [Solana Explorer (Devnet)](https://explorer.solana.com/?cluster=devnet).
+- [Anchor CLI](https://www.anchor-lang.com/docs/references/cli) và [IDL](https://www.anchor-lang.com/docs/basics/idl) trong docs của Anchor.
+- [Program Deployment](https://solana.com/docs/core/programs/program-deployment): deploy, upgrade, buffer account và đóng program.
+- [Surfpool](https://surfpool.run): local validator mặc định của `anchor test`.
 
 ## Điều hướng
 

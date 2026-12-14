@@ -1,6 +1,6 @@
 # SPL Token Basics — Code-along từng bước
 
-Bài này viết lại [SPL Token Basics](../../projects/token-basics/README.md) từ một thư mục trống, theo đúng thứ tự video Module 7. Mỗi bước gõ một đoạn ngắn rồi type-check, test hoặc chạy ngay. Bước cuối ra đúng code `final` (`src/` và `tests/`); `starter`, `checkpoint-1`, `checkpoint-2` và `final` chỉ để đối chiếu.
+Bài này viết lại [SPL Token Basics](../../projects/token-basics/README.md) từ một thư mục trống. Đây là bài tập mà video Recap của Module 7 giao: các video trước đó dạy token bằng `spl-token` CLI trên Devnet (xem [lessons](./lessons.md#thực-hành-bằng-spl-token-cli-trên-devnet-theo-video)), còn lab này làm lại đúng những việc đó bằng code, trên validator local nên không tốn Devnet SOL. Mỗi bước gõ một đoạn ngắn rồi type-check, test hoặc chạy ngay. Bước cuối ra đúng code `final` (`src/` và `tests/`); `starter`, `checkpoint-1`, `checkpoint-2` và `final` chỉ để đối chiếu.
 
 Cần Solana CLI 4.1.2 (có sẵn `solana-test-validator` và `spl-token`), Node 24 và pnpm theo [docs/setup.md](../../docs/setup.md). Project này là client TypeScript gọi thẳng SPL Token Program, không có program Anchor riêng.
 
@@ -64,7 +64,7 @@ Kết quả: `Already up to date`, có thêm `pnpm-lock.yaml`. Bốn script: `ch
 pnpm install
 ```
 
-Hai thư viện Solana được khóa đúng phiên bản; bốn công cụ dev dùng khoảng `^`. File giờ giống `final/package.json`, chỉ khác `name`.
+Lệnh in một dòng `WARN Issues with peer dependencies found` về `utf-8-validate`, bỏ qua được. Hai thư viện Solana được khóa đúng phiên bản; bốn công cụ dev dùng khoảng `^`. File giờ giống `final/package.json`, chỉ khác `name`.
 
 ### 0c. `tsconfig.json`
 
@@ -180,7 +180,7 @@ cd ~/code/bootcamp-labs
 solana-test-validator --reset
 ```
 
-Để terminal này chạy suốt các bước còn lại. Mọi lệnh khác chạy ở terminal đầu, tại `~/code/bootcamp-labs/token-basics`.
+Validator in `JSON RPC URL: http://127.0.0.1:8899` và dòng đếm slot tăng dần. Nếu báo port 8899 đang bận, tắt Surfpool hoặc validator của Module 6 trước. Để terminal này chạy suốt các bước còn lại (làm xong cả bài thì tắt bằng `Ctrl+C`). Mọi lệnh khác chạy ở terminal đầu, tại `~/code/bootcamp-labs/token-basics`.
 
 ### 2b. Kết nối và airdrop cho payer
 
@@ -270,7 +270,7 @@ Kết quả: `Supply: 0`, `Decimals: 6`, `Mint authority:` là địa chỉ paye
   console.log("alice ata:", aliceAta.address.toBase58(), aliceAta.mint.equals(mint), aliceAta.owner.equals(alice.publicKey));
 ```
 
-Chạy `pnpm run lab`: in `alice ata: <địa chỉ> true true` — ATA của Alice thuộc đúng mint và đúng owner. File giờ cùng trạng thái `checkpoint-1` (trừ dòng tạm).
+Chạy `pnpm run lab`: in `alice ata: <địa chỉ> true true`: ATA của Alice thuộc đúng mint và đúng owner. Chạy `spl-token display <địa chỉ ATA> --url localhost` để xem token account: `Balance: 0`, `Decimals: 6`, `Mint` là mint của lần chạy này, `Owner` là địa chỉ Alice. File giờ cùng trạng thái `checkpoint-1` (trừ dòng tạm).
 
 <a id="token-3"></a>
 ## Bước 3 — Mint và transfer checked

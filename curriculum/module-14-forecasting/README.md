@@ -25,6 +25,16 @@ Devnet app with question creation, bounded participation, one resolution, claim 
 
 Project: [Forecasting App](../../projects/forecasting-app/README.md). Lab TypeScript khởi động: [Forecasting starter/solution](../../exercises/forecasting-lab/README.md).
 
+## Tài liệu tham khảo
+
+Các trang docs video Module 14 dẫn tới:
+
+- [Account Space](https://www.anchor-lang.com/docs/references/space) (docs Anchor): số byte của từng kiểu dữ liệu, dùng khi tính space của `Question`.
+- [Account Constraints](https://www.anchor-lang.com/docs/references/account-constraints) (docs Anchor): `seeds`, `init`, `has_one` và cách gắn lỗi riêng bằng `@`.
+- [Custom Errors](https://www.anchor-lang.com/docs/features/errors) (docs Anchor): `#[error_code]`, `require!` và các macro kiểm tra khác.
+- [Program Derived Address](https://www.anchor-lang.com/docs/basics/pda) (docs Anchor): các dạng seeds và bump.
+- [Anchor.toml Configuration](https://www.anchor-lang.com/docs/references/anchor-toml) (docs Anchor): `[scripts]`, `[programs.devnet]`, `[toolchain]`. Ví dụ trên trang có thể ghi phiên bản Anchor mới hơn; khóa học giữ 1.2.1.
+
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 5–6 và Module 9; đây là nhánh tự chọn.

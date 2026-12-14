@@ -31,8 +31,8 @@ Khóa phiên bản như Module 1 và Module 6:
   package_manager = "pnpm"
   ```
 
-- Trong `[provider]` của `Anchor.toml`, giữ `cluster = "localnet"` và đặt `wallet = "~/.config/solana/bootcamp-devnet.json"`.
-- Trong `package.json`, đặt `@anchor-lang/core` thành `"1.2.1"`.
+- Trong `[provider]` của `Anchor.toml`, giữ `cluster = "localnet"` và giữ `wallet = "~/.config/solana/id.json"` mà `anchor init` đã ghi, như video. `anchor test` chạy Surfpool, mà Surfpool chỉ cấp SOL cho ví này; đổi sang `bootcamp-devnet.json` thì `before` của test báo `Attempt to debit an account but found no record of a prior credit` (muốn dùng ví đó thì thêm `[surfpool] airdrop_addresses` như [Module 6, Bước 0](../module-06-voting/code-along.md#vote-0)). Máy chưa có `id.json` thì tạo bằng `solana-keygen new --no-bip39-passphrase --silent -o ~/.config/solana/id.json`; không in nội dung file này ra màn hình.
+- Trong `package.json`, đặt `@anchor-lang/core` thành `"1.2.1"` và `mocha` thành `"^11.7.5"`. Giữ mocha 9 của template thì trên Node 24 cả tám test báo `anchor.BN is not a constructor`.
 
 Escrow gọi Token Program, nên program cần thêm crate `anchor-spl`. Trong `programs/escrow/Cargo.toml`, sửa section `[features]` ở dòng `idl-build` và section `[dependencies]` cho giống:
 
@@ -55,7 +55,9 @@ anchor keys sync
 anchor build
 ```
 
-`anchor keys sync` ghi Program ID của máy bạn vào `declare_id!` và `Anchor.toml`. Build xong không lỗi là được; program mẫu sẽ được thay ở bước 1.
+`anchor keys sync` ghi Program ID của máy bạn vào `declare_id!` và `Anchor.toml`. `pnpm install` và `pnpm add` in `WARN Issues with peer dependencies found` (thiếu `utf-8-validate`), bỏ qua được. Build xong không lỗi là được (lần build đầu mất vài phút); program mẫu sẽ được thay ở bước 1.
+
+Video rút gọn bước này: với Anchor 1.2.1, `anchor init` đã ghi sẵn `anchor-lang = "1.2.1"`, `@anchor-lang/core`, ví `id.json` và `declare_id!` khớp keypair, nên video không tạo `.nvmrc`, không sửa `[toolchain]` và không chạy `anchor keys sync`. Làm đủ như trên vẫn ra cùng kết quả.
 
 <a id="escrow-1"></a>
 ## Bước 1 — State của một offer
@@ -352,6 +354,11 @@ Chạy `anchor test`: `0 passing`.
 ```
 
 Chưa có test nào nên mocha chưa chạy `before`; bước sau mới chạy.
+
+Hai chỗ video làm khác ở bước này:
+
+- VSCode gạch đỏ số `1_000_000_000n` (`BigInt literals are not available when targeting lower than ES2020`) vì `tsconfig.json` của `anchor init` để `target` es6. `anchor test` vẫn chạy, nhưng nên sửa hai dòng `"lib"` và `"target"` trong `tsconfig.json` thành `"lib": ["es2020"],` và `"target": "es2020",` như `final`.
+- `confirmTransaction(signature, "confirmed")` đã bị đánh dấu deprecated nên VSCode gạch ngang. Video gọi `const latest = await provider.connection.getLatestBlockhash();` trước dòng `requestAirdrop`, rồi `confirmTransaction({ signature, ...latest }, "confirmed")`. Hai cách chạy như nhau; bài này giữ dạng cũ để khớp `final`.
 
 ### 2j. Test `make`
 

@@ -2,7 +2,7 @@
 
 Bài này viết lại [Simple AMM](../../projects/simple-amm/README.md) từ một project trống, theo đúng thứ tự video Module 11. Mỗi bước gõ một đoạn ngắn rồi build hoặc test ngay. Bước cuối ra đúng code `final`; `starter`, `checkpoint-1`, `checkpoint-2` và `final` chỉ để đối chiếu.
 
-Cần làm xong Module 7 (SPL Token, ATA) và Module 6 (PDA, `anchor test`) trước. Toolchain theo [docs/setup.md](../../docs/setup.md): Rust 1.89.0, Anchor 1.2.1, Solana CLI 4.1.2, Surfpool, Node 24, pnpm.
+Cần làm xong Module 7 (SPL Token, ATA), Module 6 (PDA, `anchor test`) và [Module 8](../module-08-escrow/code-along.md) (`anchor-spl`, CPI có signer seeds, helper `expectFailure`) trước; cách tách logic thuần ra file riêng và test bằng `cargo test` đã làm ở Module 10. Toolchain theo [docs/setup.md](../../docs/setup.md): Rust 1.89.0, Anchor 1.2.1, Solana CLI 4.1.2, Surfpool, Node 24, pnpm.
 
 Dòng `todo!("…")` trong các bước là chỗ giữ tạm: code vẫn build được, bước sau thay nó bằng code thật. Bước 1–2 chỉ cần `cargo check`/`cargo test` (nhanh); từ bước 3 mới cần `anchor build`/`anchor test`. `cargo check` chạy trên máy (không phải SBF) nên còn in vài cảnh báo `unexpected cfg condition value` từ macro của Anchor; các cảnh báo đó bỏ qua được, kết quả mỗi bước chỉ ghi cảnh báo từ code của bạn.
 
@@ -476,6 +476,8 @@ pub struct InitializePool<'info> {
 }
 ```
 
+Escrow ở Module 8 dùng Token Interface để nhận cả Token-2022. AMM này chỉ làm với Token Program cổ điển, nên import `Mint`, `Token`, `TokenAccount` từ `anchor_spl::token`.
+
 Chạy `cargo check`: build được, cảnh báo `unused import: TokenAccount`.
 
 ### 3c. `InitializePool`: LP mint, hai vault, locked LP
@@ -832,7 +834,7 @@ Chạy `cargo check`: build được.
     todo!("mint LP")
 ```
 
-Chạy `cargo check`: build được.
+Chạy `cargo check`: build được, cảnh báo `unused variable: seeds`.
 
 ### 4e. `mint_lp`: CPI `mint_to` có chữ ký PDA
 
@@ -861,7 +863,7 @@ Code 2 — **Trong `programs/simple-amm/src/lib.rs`, thay dòng** `todo!("mint L
     )
 ```
 
-Chạy `cargo check`: build được, còn cảnh báo `mint_lp` chưa dùng.
+Chạy `cargo check`: build được, còn cảnh báo hai hàm phụ `transfer_from_user` và `mint_lp` chưa dùng.
 
 ### 4f. `AddLiquidity`: pool, mint, vault
 
@@ -1051,7 +1053,7 @@ Chạy `cargo check`: build được, cảnh báo `unused variable: locked`.
         todo!("mint LP")
 ```
 
-Chạy `cargo check`: build được.
+Chạy `cargo check`: build được, còn cảnh báo `mint_lp` chưa dùng.
 
 ### 4n. Mint LP và khóa `MINIMUM_LIQUIDITY`
 
@@ -1257,7 +1259,7 @@ Chạy `cargo check`: build được.
     )
 ```
 
-Chạy `cargo check`: build được.
+Chạy `cargo check`: build được, còn cảnh báo `transfer_from_pool` chưa dùng.
 
 ### 5d. `RemoveLiquidity`: pool, mint, vault
 
@@ -1719,6 +1721,8 @@ Chạy `anchor test`: `7 passing`. ⚠️
 
 Chạy `anchor test`: `7 passing`. ⚠️
 
+`minimum_output` bảo vệ trader khi giá trượt. Trên mainnet, giá trượt còn có thể do bot cố ý chen lệnh trước và sau lệnh của bạn (sandwich attack); đọc thêm ở [MEV Protection](https://solana.com/developers/docs/defi/mev-protection) trong docs Solana.
+
 ### 6n. Test vault giả
 
 **Trong `tests/simple-amm.ts`, chèn ngay trên dòng** `it("burn LP và rút thanh khoản theo tỷ lệ", async () => {`:
@@ -1766,3 +1770,5 @@ Bước 3–6 đặt nhiều `todo!` tạm; nếu `anchor test` báo `not yet im
 ## Mở rộng không có trong code
 
 Stable swap ([11.8](./lessons.md#118-stable-swap)) và oracle ([11.9](./lessons.md#119-oracle)) chỉ là phần khái niệm của module này, không có bước code.
+
+Bài tập thêm cuối video: viết hai integration test mà `final` chưa có. Một test swap chiều B → A. Một test gọi `swap` với `amount_in` bằng 0, phải bị từ chối bằng lỗi `InvalidAmount`.

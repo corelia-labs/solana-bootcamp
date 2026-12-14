@@ -389,7 +389,7 @@ docker run --name vote-indexer-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=v
 docker exec vote-indexer-db createdb -U postgres vote_indexer_test
 ```
 
-Port 5433 để không đụng PostgreSQL có sẵn trên máy (thường ở 5432). macOS và Windows cần Docker Desktop đang chạy; trên Linux, user cần thuộc group `docker` hoặc thêm `sudo` trước lệnh. Lần sau chỉ cần `docker start vote-indexer-db`.
+Port 5433 để không đụng PostgreSQL có sẵn trên máy (thường ở 5432). macOS và Windows cần Docker Desktop đang chạy; trên Linux, user cần thuộc group `docker` hoặc thêm `sudo` trước lệnh. Lần sau chỉ cần `docker start vote-indexer-db`. Nếu lệnh `createdb` báo database chưa sẵn sàng, PostgreSQL trong container chưa khởi động xong: chạy lại lệnh đó sau một giây.
 
 **Tạo `.env`:**
 
@@ -633,7 +633,7 @@ describe("store", () => {
 });
 ```
 
-Chạy `pnpm test`: `3 passed`.
+Chạy `pnpm test`: `3 passed`. Nếu test báo `ECONNREFUSED 127.0.0.1:5433`, container database chưa chạy: `docker start vote-indexer-db` rồi chạy lại.
 
 ### 5d. Đọc checkpoint
 
@@ -1233,6 +1233,8 @@ solana program deploy target/deploy/voting.so --program-id target/deploy/voting-
 
 `anchor test` tự bật rồi tắt Surfpool sau khi test xong, nên indexer cần một validator chạy lâu. `solana-test-validator` có sẵn trong Solana CLI 4.1.2 và hỗ trợ đủ `getSignaturesForAddress` lẫn `logsSubscribe`. Ví học tập dùng chung cho localnet và Devnet; lệnh airdrop chỉ cấp SOL trên localnet.
 
+Validator in `JSON RPC URL: http://127.0.0.1:8899`; nếu báo port 8899 đang bận thì còn một validator hoặc Surfpool khác đang chạy, tắt nó trước. Lệnh deploy in `Program Id`: địa chỉ này phải trùng dòng `declare_id!` của program và trường `address` trong `vote-indexer/idl/voting.json`, nếu không indexer sẽ nghe nhầm program.
+
 ### 8b. Nghe realtime
 
 **Thêm vào cuối `vote-indexer/src/ingest.ts`:**
@@ -1277,7 +1279,7 @@ const port = Number(process.env.PORT ?? "3000");
 createApi(pool).listen(port, () => console.log(`API: http://localhost:${port}`));
 ```
 
-Chạy `pnpm start`: in `API: http://localhost:3000`. Nhấn Ctrl+C để dừng.
+Chạy `pnpm start`: in `API: http://localhost:3000`. Nhấn Ctrl+C để dừng. Mặc định indexer nối validator local; `Connection` tự suy ra địa chỉ websocket ở port kế bên (8900) cho đường realtime. Muốn chạy với cluster khác thì đặt `RPC_URL` trong `.env`.
 
 ### 8d. Vòng backfill
 
@@ -1371,7 +1373,9 @@ curl -s http://localhost:3000/polls/<POLL>/leaderboard
 curl -s "http://localhost:3000/polls/<POLL>/votes?limit=2"
 ```
 
-Thay `<POLL>` bằng địa chỉ seed in ra. Terminal indexer in năm dòng `realtime … +1`. Leaderboard: Rust 4 phiếu, TypeScript 1 phiếu, kèm `indexedSlot`. Danh sách votes có 2 phiếu mới nhất và `nextCursor`.
+Thay `<POLL>` bằng địa chỉ seed in ra. Terminal indexer in ba dòng `realtime … +0` (transaction tạo poll và hai candidate, không có `VoteCast`) rồi năm dòng `realtime … +1`. Leaderboard: Rust 4 phiếu, TypeScript 1 phiếu, kèm `indexedSlot`. Danh sách votes có 2 phiếu mới nhất và `nextCursor`.
+
+`indexedSlot` có thể nhỏ hơn slot của phiếu mới nhất: realtime đã lưu phiếu nhưng checkpoint của backfill chưa tới đó. `indexedSlot` là mốc mà dữ liệu chắc chắn đầy đủ; dữ liệu sau mốc này có thể đã có nhưng chưa được xác nhận là không sót.
 
 ### 8h. Tắt indexer rồi bật lại
 

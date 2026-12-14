@@ -52,7 +52,7 @@ Hoàn thiện [Voting App](../../projects/voting-app/README.md) theo bốn repo 
 | Candidate | `["candidate", poll, candidate_id]` | thuộc đúng Poll và votes không overflow |
 | VoteReceipt | `["vote", poll, voter]` | một voter chỉ có một receipt trên mỗi Poll |
 
-Client không được tự quyết định poll đang mở. Program đọc `Clock`, kiểm tra `start_at <= now <= end_at` và chỉ authority của Poll được thêm candidate trước thời điểm bắt đầu.
+Client không được tự quyết định poll đang mở. Program đọc `Clock`, kiểm tra `start_time <= now < end_time` (đúng giây `end_time` là hết vote) và chỉ authority của Poll được thêm candidate trước thời điểm bắt đầu.
 
 ## Luồng code-along
 
