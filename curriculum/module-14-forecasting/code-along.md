@@ -296,7 +296,7 @@ describe("forecasting", () => {
 });
 ```
 
-Câu hỏi đóng sau 20 giây: đủ để chạy các test trước giờ đóng, rồi bước 4 chờ qua giờ đóng để resolve. Chạy `anchor test`: `0 passing`.
+Câu hỏi đóng sau 20 giây: đủ để chạy các test trước giờ đóng, rồi bước 4 chờ qua giờ đóng để resolve. Chạy `anchor test`: `0 passing`. Nếu Surfpool không khởi động được, kiểm tra xem có `solana-test-validator` hay validator khác đang chiếm port 8899 không và tắt nó trước.
 
 ### 2g. Tính địa chỉ Question
 
@@ -1217,15 +1217,24 @@ solana config get
 solana balance --url devnet
 ```
 
-Solana CLI phải trỏ Devnet, đúng wallet học tập và có ít nhất 3 Devnet SOL (deploy khoảng 1,5 SOL tiền rent cho program); thiếu thì lấy thêm ở [faucet chính thức](https://faucet.solana.com/). Deploy, chạy test trên Devnet rồi in leaderboard:
+Solana CLI phải trỏ Devnet, đúng wallet học tập và có ít nhất 3 Devnet SOL (deploy khoảng 1,5 SOL tiền rent cho program); thiếu thì lấy thêm ở [faucet chính thức](https://faucet.solana.com/). Deploy rồi đọc lại program từ chain (dòng hai thay `YOUR_PROGRAM_ID` bằng Program ID của bạn):
 
 ```bash
 anchor program deploy --provider.cluster devnet
+FORECASTING_PROGRAM_ID=YOUR_PROGRAM_ID
+solana program show "$FORECASTING_PROGRAM_ID" --url devnet
+```
+
+`solana program show` in `Program Id`, `Authority` và `Last Deployed In Slot`. `Authority` ở đây là ví có quyền upgrade program (ví học tập), đừng nhầm với `authority` của câu hỏi. Chạy test trên Devnet (bỏ qua deploy vì vừa deploy xong) rồi in leaderboard:
+
+```bash
 anchor test --provider.cluster devnet --skip-deploy
 anchor run leaderboard --provider.cluster devnet
 ```
 
-Mỗi lần chạy test trên Devnet tạo hai người chơi mới, nên leaderboard có thêm một người `score=300` (Alice) và một người `score=0` (Bob). Dòng đầu luôn là `ĐIỂM GIẢ LẬP — KHÔNG PHẢI TIỀN THẬT`.
+Test ra `17 passing`, chậm hơn localnet. Mỗi lần chạy test trên Devnet tạo hai người chơi mới, nên leaderboard có thêm một người `score=300` (Alice) và một người `score=0` (Bob); những người cùng điểm xếp theo địa chỉ. Dòng đầu luôn là `ĐIỂM GIẢ LẬP: KHÔNG PHẢI TIỀN THẬT`. Mở [Solana Explorer ở Devnet](https://explorer.solana.com/?cluster=devnet), dán Program ID và bấm một transaction `claim` để xem log.
+
+Mỗi lần chạy test trên Devnet, ví học tập chuyển tổng cộng 0,1 SOL cho Alice và Bob và trả rent cho câu hỏi; hai ví đó bị bỏ sau test. Vì vậy bình thường test ở localnet, chỉ chạy Devnet khi cần.
 
 ## Đối chiếu
 

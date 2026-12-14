@@ -30,11 +30,11 @@ Initial deposit định nghĩa ratio; subsequent deposit theo ratio hiện tại
 
 ## 11.8 Stable swap
 
-Tổng quan invariant tập trung thanh khoản quanh peg; không nhảy thẳng Newton iteration trong core exercise.
+Tổng quan invariant tập trung thanh khoản quanh peg; không nhảy thẳng Newton iteration trong core exercise. Constant-sum (`x + y = k`) giữ giá 1:1 nhưng bị rút cạn khi một bên mất giá; constant-product không bao giờ cạn nhưng giá trượt ngay từ swap nhỏ. Stable swap trộn hai đường: gần cân bằng thì gần như thẳng, lệch nhiều thì cong như constant-product. Hệ số amplification `A` càng lớn thì đoạn thẳng càng dài. Rủi ro: khi một token mất peg, pool vẫn bán token tốt gần giá 1:1 nên LP cuối cùng giữ phần lớn token mất giá; `A` càng lớn rủi ro này càng lớn.
 
 ## 11.9 Oracle
 
-Oracle cung cấp reference price nhưng có freshness/confidence/manipulation risks; AMM core không được giả định oracle luôn đúng.
+Oracle (ví dụ Pyth, Switchboard) cung cấp reference price nhưng có freshness/confidence/manipulation risks; AMM core không được giả định oracle luôn đúng. Program đọc oracle phải kiểm tra giá còn mới và khoảng tin cậy đủ hẹp, xem [Best Practices của Pyth](https://docs.pyth.network/pro/best-practices). Chiều ngược lại cũng nguy hiểm: giá spot (tỷ lệ reserves) của một AMM không phải oracle, vì kẻ tấn công có thể swap lớn để đẩy giá, cho program khác đọc giá sai, rồi swap ngược lại trong cùng một transaction. Giá lấy từ AMM chỉ dùng được khi đã trung bình theo thời gian (TWAP), và vẫn phải cân nhắc rủi ro.
 
 ## 11.10 Tests
 

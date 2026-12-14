@@ -165,7 +165,7 @@ Tổng: 68000đ — Được tặng nước
 Giỏ vẫn còn 2 món
 ```
 
-**Thử ownership:** trước vòng `for`, thêm `let receipt = cart;`. Chạy `cargo check`: E0382 vì giỏ chuyển sang tên `receipt`, không còn dùng qua `cart` được. Đổi thành `let receipt = &cart;` và in `receipt.len()`: chỉ mượn, không lấy giỏ. Xóa đoạn thử trước khi tiếp tục.
+**Thử ownership:** trước vòng `for`, thêm `let receipt = cart;`. Chạy `cargo check`: [E0382](https://doc.rust-lang.org/error_codes/E0382.html) vì giỏ chuyển sang tên `receipt`, không còn dùng qua `cart` được. Đổi thành `let receipt = &cart;` và in `receipt.len()`: chỉ mượn, không lấy giỏ. Xóa đoạn thử trước khi tiếp tục.
 
 <a id="gio-4"></a>
 ## Bước 4 — Đổi tên trà bằng mutable borrow
@@ -228,7 +228,11 @@ cargo test
 cargo fmt
 ```
 
-Cần **1 test pass**. Sau đó tự thêm nước giá 8.000đ vào giỏ: tổng phải thành 76.000đ.
+Cần **1 test pass**.
+
+**Thử làm test fail:** trong test, sửa chữ mong đợi `"Trà đá"` thành `"Trà đ"` rồi chạy `cargo test`. Kết quả là `FAILED`, kèm dòng `panicked at src/main.rs:...` chỉ đúng dòng assert, `left` là giá trị thật (`"Trà đá"`) và `right` là giá trị mong đợi (`"Trà đ"`). Đọc `left` và `right` để biết phải sửa bên nào, rồi sửa lại `"Trà đá"`.
+
+Sau đó tự thêm nước giá 8.000đ vào giỏ: tổng phải thành 76.000đ.
 
 Muốn thử iterator? Thay **riêng thân hàm `total`** bằng `items.iter().map(|item| u128::from(item.subtotal())).sum()`. `.iter()` mượn từng món, `.map(...)` biến món thành số tiền, `.sum()` cộng các số. Kết quả và test giữ nguyên.
 

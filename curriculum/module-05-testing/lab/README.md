@@ -13,7 +13,7 @@ Module này không tạo program mới. Ta lấy **PDA Counter đã hoàn thành
 1. Hoàn thành PDA Counter Module 4 hoặc dùng trạng thái `final`.
 2. Sao lưu file test hiện tại của workspace.
 3. Chép nội dung `starter/pda-counter.ts` vào `projects/pda-counter/final/tests/anchor/pda-counter.ts`.
-4. Chạy `anchor test` để xác nhận test derive PDA đang xanh và các test lab đang skip.
+4. Trong `projects/pda-counter/final`, chạy `pnpm install` rồi `pnpm run test:anchor` (không gọi thẳng `anchor test`) để xác nhận test derive PDA đang xanh và năm test lab đang skip.
 5. Điền [test matrix](../test-matrix.md).
 6. Bỏ `skip` từng test và hoàn thiện Arrange → Act → Assert.
 7. Chỉ mở `solution` sau khi đã thử tự viết.

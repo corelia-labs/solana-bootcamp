@@ -982,7 +982,7 @@ curl -si http://localhost:4021/data | head -4
 curl -si http://localhost:4021/data | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\r' | base64 --decode
 ```
 
-Kết quả: `HTTP/1.1 402 Payment Required`, rồi JSON `PaymentRequired` có `"x402Version":2`, `"amount":"10000"`, `"asset":"4zMMC9…"`, `"payTo"` là ví của bạn và `"extra":{"feePayer":"…"}` do facilitator điền.
+Kết quả: `HTTP/1.1 402 Payment Required`, rồi JSON `PaymentRequired` có `"x402Version":2`, `"amount":"10000"`, `"asset":"4zMMC9…"`, `"payTo"` là ví của bạn và `"extra":{"feePayer":"…"}` do facilitator điền. `"maxTimeoutSeconds"` là 300, mặc định của SDK; fixture test dùng 60 nhưng field này không nằm trong `sameRequirements` nên không ảnh hưởng. Nếu server không khởi động được, kiểm tra port 4021 có đang bị chiếm không (`lsof -i :4021`). Để server chạy, bước 7 dùng tiếp.
 
 <a id="x402-7"></a>
 ## Bước 7 — Paying client với `@x402/fetch` trên Devnet
@@ -997,8 +997,16 @@ solana-keygen new --no-bip39-passphrase --outfile ~/.config/solana/devnet-payer.
 solana address --keypair ~/.config/solana/devnet-payer.json
 ```
 
-- Lệnh đầu tạo USDC ATA cho ví học tập (ví nhận `PAY_TO`); facilitator không tạo ATA người nhận. Ví học tập cần một ít Devnet SOL để trả rent.
-- Ví payer không cần SOL vì facilitator là fee payer. Nạp USDC Devnet cho địa chỉ payer ở [faucet.circle.com](https://faucet.circle.com) (chọn Solana Devnet).
+- Lệnh đầu tạo USDC ATA cho ví học tập (ví nhận `PAY_TO`); facilitator không tạo ATA người nhận. Ví học tập cần một ít Devnet SOL để trả rent. Nếu ATA đã có, lệnh báo tài khoản đã tồn tại: bỏ qua được.
+- Ví payer không cần SOL vì facilitator là fee payer. Nạp USDC Devnet cho địa chỉ payer ở [faucet.circle.com](https://faucet.circle.com) (chọn USDC, mạng Solana Devnet); faucet tự tạo ATA cho ví payer, có thể có bước xác minh và giới hạn số lần nhận.
+
+Kiểm tra ví payer đã có USDC, đúng mint:
+
+```bash
+spl-token accounts --owner $(solana address --keypair ~/.config/solana/devnet-payer.json) --url devnet
+```
+
+Kết quả: một dòng mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` với số dư bằng lượng faucet cấp.
 
 ### 7a. client.ts: mô tả và import
 
@@ -1054,13 +1062,22 @@ Server vẫn chạy ở terminal 1. Ở terminal 2:
 PAYER_KEYPAIR=~/.config/solana/devnet-payer.json pnpm start:client
 ```
 
-Kết quả mong đợi: `status 200`, dòng `PAYMENT-RESPONSE` là một chuỗi base64, rồi JSON `{ lesson: 'x402', tip: '…' }`. Decode `PAYMENT-RESPONSE` để lấy signature trong `transaction` và mở trên [Explorer Devnet](https://explorer.solana.com/?cluster=devnet): một lệnh `transferChecked` 0.01 USDC từ payer vào ATA của ví học tập, fee payer là địa chỉ facilitator.
+Kết quả mong đợi: `status 200`, dòng `PAYMENT-RESPONSE` là một chuỗi base64, rồi JSON `{ lesson: 'x402', tip: '…' }`. Nếu vẫn ra 402 với lỗi liên quan ATA hoặc số dư, kiểm tra lại hai bước chuẩn bị ví ở trên.
+
+Decode biên nhận (dán chuỗi base64 sau `PAYMENT-RESPONSE` vào chỗ `<chuỗi>`):
+
+```bash
+echo '<chuỗi>' | base64 --decode
+```
+
+JSON có `"success":true`, `"transaction"` (chữ ký giao dịch), `"network"` và `"payer"` (ví payer). Lấy signature trong `transaction` và mở trên [Explorer Devnet](https://explorer.solana.com/?cluster=devnet): một lệnh `transferChecked` 0.01 USDC từ payer vào ATA của ví học tập, fee payer là địa chỉ facilitator.
 
 Kiểm tra cuối:
 
 ```bash
+spl-token balance 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU --url devnet
 pnpm run check
 pnpm test
 ```
 
-Cần `Tests  14 passed (14)`. Project giờ giống `projects/x402-paywall/final` (chỉ khác `"name"` trong `package.json`).
+Dòng đầu in số dư USDC của ví học tập: `0.01` nếu trước đó là 0. Cần `Tests  14 passed (14)`. Xong thì dừng server ở terminal 1 bằng Ctrl+C. Project giờ giống `projects/x402-paywall/final` (chỉ khác `"name"` trong `package.json`).

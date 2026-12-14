@@ -574,6 +574,8 @@ Thử bằng MCP Inspector (mở giao diện web, bấm Connect, vào tab Tools)
 npx -y @modelcontextprotocol/inspector@2.11.0 pnpm --silent start
 ```
 
+Gọi `get_account_balance` với `address` là `11111111111111111111111111111111`: kết quả `{"result":{"ok":true,"data":{"lamports":1000000000}}}`. Xong thì về terminal bấm `Ctrl+C` để tắt Inspector trước khi gõ tiếp. Trên Windows (WSL), nếu trình duyệt không tự mở thì copy địa chỉ `http://localhost:...` terminal in ra, dán vào trình duyệt Windows.
+
 Dùng `pnpm --silent start` thay cho `pnpm start` khi một client đọc stdout: không có `--silent`, pnpm in hai dòng `> mcp-solana-server@ start ...` ra stdout, chen vào luồng JSON-RPC.
 
 ### 4d. `get_token_holdings`
@@ -653,7 +655,7 @@ npx -y @modelcontextprotocol/inspector@2.11.0 pnpm --silent start
 npx -y @modelcontextprotocol/inspector@2.11.0 -e SOLANA_MCP_WRITE_ENABLED=true pnpm --silent start
 ```
 
-Quyền ghi tắt: `send_sol` trả `UNAUTHORIZED`, kể cả khi thêm `authorized: true` vào input. Quyền ghi bật: `send_sol` tới `11111111111111111111111111111111` với `1000` lamports trả `signature: "mock-<idempotencyKey>"`.
+Quyền ghi tắt: `send_sol` trả `UNAUTHORIZED`, kể cả khi thêm `authorized: true` vào input. Quyền ghi bật: `send_sol` tới `11111111111111111111111111111111` với `1000` lamports trả `signature: "mock-<idempotencyKey>"`; đổi `lamports` thành `20000000` (vượt `maxLamportsPerAction` là `10_000_000`) thì trả `LIMIT_EXCEEDED`. Bấm `Ctrl+C` để tắt Inspector giữa hai lần chạy.
 
 <a id="mcp-5"></a>
 ## Bước 5 — Mock-client test qua stdio

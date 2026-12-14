@@ -62,6 +62,7 @@ pnpm install
 
 - `"type": "module"` cho Node chạy file theo chuẩn ES module, nên import trong `src` ghi đuôi `.js`.
 - `check` chỉ type-check, `test` chạy Vitest một lần, `demo` chạy `src/demo.ts` bằng `tsx`.
+- `pnpm install` in ba dòng `+ tsx`, `+ typescript`, `+ vitest` rồi `Done in …s`. Số bản vá có thể nhỉnh hơn video; ghi chú kiểu `(7.0.2 is available)` sau `typescript` là bình thường, không nâng.
 - Chưa có file `.ts` nào nên `pnpm run check` lúc này báo `TS18003: No inputs were found`; bước 1a sửa điều đó.
 
 <a id="agent-1"></a>

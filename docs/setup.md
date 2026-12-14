@@ -2,7 +2,7 @@
 
 Môi trường được hỗ trợ là macOS, Linux và Windows qua WSL2. Native Windows shell không nằm trong support path chính của khóa học.
 
-Đọc [quy tắc video, docs và phiên bản](../curriculum/module-00-orientation/lessons.md#05-video-documentation--tool-versions) trước khi cài. Khi thao tác khác video, ưu tiên docs của khóa học và baseline dưới đây; chỉ cập nhật công cụ khi docs hướng dẫn.
+Đọc [quy tắc video, docs và phiên bản](../curriculum/module-00-orientation/lessons.md#04-video-documentation--tool-versions) trước khi cài. Khi thao tác khác video, ưu tiên docs của khóa học và baseline dưới đây; chỉ cập nhật công cụ khi docs hướng dẫn.
 
 ## Baseline được khóa
 

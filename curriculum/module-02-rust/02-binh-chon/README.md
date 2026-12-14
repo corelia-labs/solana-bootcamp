@@ -7,6 +7,8 @@ Chương trình nhận phiếu, báo lỗi khi nhập sai và in kết quả khi
 
 Chưa cài Rust: [cài đặt](../bat-dau/01-cai-rust.md). Chưa rõ Cargo.toml/main.rs: [đọc folder](../bat-dau/02-doc-project.md). Project này tạo practice riêng cho bình chọn.
 
+Muốn xem trước chương trình sẽ làm gì: chạy `cargo run` trong `curriculum/module-02-rust/02-binh-chon/final`, nhập `yes`, `no`, `abstain`, một chữ sai, rồi `quit`. Chưa cần đọc code ở đó.
+
 Từ gốc `solana-bootcamp`:
 
 ```shell
@@ -78,7 +80,7 @@ Chạy `cargo run`: ba dòng đầu là Ok, dòng `maybe` là Err. Chuỗi sai l
 <a id="poll-2"></a>
 ## Bước 2 — Lưu và đếm phiếu
 
-**Khái niệm:** [struct/impl](../khai-niem/structs.md) · [HashMap và Option](../khai-niem/collections.md) · [checked_add và ?](../khai-niem/errors.md) · [iterator tính tổng](../khai-niem/iterators.md) · [lifetime](../khai-niem/lifetimes.md)
+**Khái niệm:** [struct/impl](../khai-niem/structs.md) · [HashMap và Option](../khai-niem/collections.md) · [checked_add và ?](../khai-niem/errors.md) · [tràn số: checked, saturating, wrapping](../khai-niem/types.md#overflow) · [iterator tính tổng](../khai-niem/iterators.md) · [lifetime](../khai-niem/lifetimes.md)
 
 **Thêm dòng này lên đầu `src/poll.rs`**, giữ phần đã viết:
 
@@ -322,7 +324,7 @@ Cần **2 tests pass**; lệnh pipe phải tự thoát ở EOF, tổng bằng 3.
 
 **Tự làm tiếp:** thêm Veto vào Choice, cập nhật parser, nhãn và danh sách in kết quả. Compiler sẽ nhắc những match chưa xử lý variant mới.
 
-Muốn thấy lỗi borrow? Trước vòng nhập, giữ `let title = poll.title();`, gọi `poll.vote(Choice::Yes)?;` rồi mới in title. Borrow đọc còn được dùng nên không cho sửa cùng lúc. In title trước khi vote rồi bỏ đoạn thử.
+Muốn thấy lỗi borrow? Trước vòng nhập, giữ `let title = poll.title();`, gọi `poll.vote(Choice::Yes)?;` rồi mới in title. Chạy `cargo check`: lỗi [E0502](https://doc.rust-lang.org/error_codes/E0502.html), vì borrow đọc còn được dùng nên không cho sửa cùng lúc (nhiều người đọc hoặc một người sửa, xem [borrowing](../khai-niem/ownership.md)). In title trước khi vote rồi bỏ đoạn thử.
 
 Muốn thử `let else`? Trong vòng nhập, `let Ok(choice) = input.parse::<Choice>() else { eprintln!("Phiếu sai"); continue; };` loại nhánh sai sớm; sau đó xử lý `poll.vote(choice)`. `if let Ok(choice) = ...` phù hợp khi chỉ cần làm gì đó trong nhánh đúng. Đây là cách viết khác của control flow đã dùng, không cần để hoàn thành bài.
 

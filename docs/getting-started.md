@@ -28,7 +28,7 @@ Module 0 giải thích blockchain, ví và chữ ký, transaction, program, acco
 
 GitHub docs được cập nhật trong lúc quay video và sau khi phát hành, nên một số bước có thể khác video. Ưu tiên docs hiện hành của lesson/setup và dùng bộ phiên bản được khóa trong [setup guide](./setup.md#baseline-được-khóa). Phiên bản mới hơn có thể gây lỗi tương thích; chỉ cập nhật khi docs hướng dẫn.
 
-Đọc [Video, Documentation & Tool Versions](../curriculum/module-00-orientation/lessons.md#05-video-documentation--tool-versions) để hiểu quy tắc đầy đủ và cách kiểm tra sai khác. Trang này không lặp bảng phiên bản; setup guide là nơi quản lý baseline.
+Đọc [Video, Documentation & Tool Versions](../curriculum/module-00-orientation/lessons.md#04-video-documentation--tool-versions) để hiểu quy tắc đầy đủ và cách kiểm tra sai khác. Trang này không lặp bảng phiên bản; setup guide là nơi quản lý baseline.
 
 ## Chuẩn bị và xử lý lỗi
 

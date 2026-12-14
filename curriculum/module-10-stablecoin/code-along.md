@@ -20,22 +20,12 @@ cd stablecoin-lite
 
 Mọi lệnh còn lại chạy tại `~/code/bootcamp-labs/stablecoin-lite`, nơi có `Anchor.toml`. Tên project có gạch ngang, nên thư mục program là `programs/stablecoin-lite`, còn tên crate và module Rust là `stablecoin_lite`.
 
-Khóa phiên bản như Module 6 và Module 8:
+Chuẩn bị như Module 6 và Module 8. `anchor init` của Anchor 1.2.1 đã ghi sẵn `wallet = "~/.config/solana/id.json"` trong `[provider]` của `Anchor.toml` và `declare_id!` khớp keypair của program, nên giữ nguyên hai chỗ đó, không cần `anchor keys sync`. Chỉ sửa hai dòng:
 
-- `rust-toolchain.toml` do `anchor init` tạo phải có `channel = "1.89.0"`.
-- Tạo `.nvmrc` chứa `24`.
-- Trong `Anchor.toml`, bổ sung vào section `[toolchain]` đã có:
-
-  ```toml
-  [toolchain]
-  anchor_version = "1.2.1"
-  solana_version = "4.1.2"
-  package_manager = "pnpm"
-  ```
-
-- Trong `[provider]` của `Anchor.toml`, giữ `cluster = "localnet"` và đặt `wallet = "~/.config/solana/bootcamp-devnet.json"`.
+- Trong `package.json`, sửa dòng `"mocha"` thành `"mocha": "^11.7.5",`. Bản mocha 9 của template làm `anchor.BN` hỏng khi chạy test.
 - Trong `programs/stablecoin-lite/Cargo.toml`, đặt `anchor-lang = "=1.2.1"`.
-- Trong `package.json`, đặt `@anchor-lang/core` thành `"1.2.1"`.
+
+Kiểm tra thêm `rust-toolchain.toml` do `anchor init` tạo có `channel = "1.89.0"`.
 
 Test cần thư viện token, web3 của Solana và `bn.js` cho số u64:
 
@@ -43,11 +33,12 @@ Test cần thư viện token, web3 của Solana và `bn.js` cho số u64:
 pnpm install
 pnpm add @solana/spl-token@0.4.15 @solana/web3.js@1.98.4 bn.js@5.2.2
 pnpm add -D @types/bn.js@5.2.0
-anchor keys sync
 anchor build
 ```
 
-`anchor keys sync` ghi Program ID của máy bạn vào `declare_id!` và `Anchor.toml`. Build xong không lỗi là được; program mẫu sẽ được thay ở bước 1.
+`pnpm add` có thể in `WARN Issues with peer dependencies found` (thiếu `utf-8-validate`); bỏ qua được. Build xong không lỗi là được (lần đầu mất khoảng hai phút vì phải tải crate); program mẫu sẽ được thay ở bước 1.
+
+`anchor test` ký bằng ví mặc định `~/.config/solana/id.json` (tạo ở Module 6), Surfpool tự cấp SOL cho ví này nên không cần Devnet SOL. Đừng đổi `wallet` sang `~/.config/solana/bootcamp-devnet.json`: Surfpool không cấp SOL cho ví đó và mọi test hỏng với lỗi `Attempt to debit an account but found no record of a prior credit`. Trước khi chạy `anchor test`, bảo đảm không có validator nào đang chiếm port 8899.
 
 Test import `BN` thẳng từ `bn.js`, không dùng `import { BN } from "@anchor-lang/core"`: Node 24 tự chạy file `.ts` dưới dạng ES module, và named import từ package CommonJS `@anchor-lang/core` báo lỗi `Named export 'BN' not found`.
 
@@ -489,7 +480,7 @@ Chạy `anchor test`: `2 passing`.
 
 ### 3a. Bật `init-if-needed`
 
-`set_minter` vừa cấp allowance lần đầu vừa sửa allowance đã có, nên dùng `init_if_needed`. Tính năng này phải bật trong `programs/stablecoin-lite/Cargo.toml`. **Thay dòng `anchor-lang`:**
+`set_minter` vừa cấp allowance lần đầu vừa sửa allowance đã có, nên dùng `init_if_needed`. Anchor để `init_if_needed` sau một feature riêng vì dễ dùng sai: handler phải đúng cả khi account vừa tạo lẫn khi đã có. Ở đây an toàn vì chỉ admin gọi được và handler ghi đè toàn bộ allowance. Tính năng này phải bật trong `programs/stablecoin-lite/Cargo.toml`. **Thay dòng `anchor-lang`:**
 
 <!-- step: {"id": "3a", "file": "programs/stablecoin-lite/Cargo.toml", "mode": "replace-line", "line": "anchor-lang = \"=1.2.1\""} -->
 ```toml
@@ -591,7 +582,7 @@ pub struct AdminConfig<'info> {
     }
 ```
 
-Một instruction cho cả pause (`true`) và unpause (`false`), cùng một quyền admin. Chạy `anchor build`: build sạch. Program giờ giống `checkpoint-1` cộng `set_paused`.
+Một instruction cho cả pause (`true`) và unpause (`false`), cùng một quyền admin. Pause chỉ chặn `authorized_mint`; `burn`, `set_minter` và `set_paused` vẫn chạy khi đang pause. Chạy `anchor build`: build sạch. Program giờ giống `checkpoint-1` cộng `set_paused`.
 
 ### 3f. Test cấp allowance
 
@@ -1129,7 +1120,7 @@ use anchor_spl::token_interface::{
     }
 ```
 
-`burn` không đụng `minted_by_protocol`: `total_cap` là giới hạn tổng lượng mint trọn đời qua protocol, không phải giới hạn supply đang lưu hành. Chạy `anchor build`: build sạch. `lib.rs` giờ giống `final`.
+`burn` không kiểm tra `paused`: pause chặn in thêm token, không giữ token của holder. `burn` cũng không đụng `minted_by_protocol`: `total_cap` là giới hạn tổng lượng mint trọn đời qua protocol, không phải giới hạn supply đang lưu hành. Chạy `anchor build`: build sạch. `lib.rs` giờ giống `final`.
 
 ### 6c. Test holder burn
 
@@ -1182,8 +1173,8 @@ node -e 'const idl = require("./target/idl/stablecoin_lite.json"); for (const ix
 node -e 'const idl = require("./target/idl/stablecoin_lite.json"); for (const e of idl.errors) console.log(e.code, e.name, e.msg)'
 ```
 
-Lệnh đầu in năm dòng, mỗi dòng một instruction và account của nó: `initialize_config`, `set_minter`, `set_paused`, `authorized_mint`, `burn`. Lệnh sau in năm lỗi từ `6000 InvalidAmount` đến `6004 Overflow`. Bản thiết kế admin client (màn hình, transaction confirmation, error catalogue) làm theo [lesson 10.10](./lessons.md#1010-thiết-kế-admin-client).
+Chạy hai lệnh trong bash/zsh (trên Windows là shell của WSL), không chạy trong PowerShell vì dấu nháy đơn bị hiểu khác. Lệnh đầu in năm dòng, mỗi dòng một instruction và account của nó. IDL của Anchor 1.2.1 xếp instruction theo tên, không theo thứ tự trong `lib.rs`: `authorized_mint`, `burn`, `initialize_config`, `set_minter`, `set_paused`. Lệnh sau in năm lỗi từ `6000 InvalidAmount` đến `6004 Overflow`. Error catalogue của admin client cần thêm các lỗi không nằm trong IDL mà test đã gặp: `ConstraintHasOne` 2001 (không phải admin), `ConstraintSeeds` 2006 (sai mint), `AccountNotInitialized` 3012 (ví chưa được cấp allowance) và `already in use` của System Program (mint đã tồn tại). Bản thiết kế admin client (màn hình, transaction confirmation, error catalogue) làm theo [lesson 10.10](./lessons.md#1010-thiết-kế-admin-client).
 
 ## Đối chiếu
 
-Ráp đủ các bước trên ra đúng `projects/stablecoin-lite/final/programs/stablecoin-lite/src/lib.rs` (trừ địa chỉ `declare_id!`), `projects/stablecoin-lite/final/programs/stablecoin-lite/src/logic.rs` và `projects/stablecoin-lite/final/tests/stablecoin-lite.ts`. Project `final` của repo chạy test bằng `pnpm test` với wallet tạm trong `target/`; project tự tạo dùng `anchor test` với ví học tập.
+Ráp đủ các bước trên ra đúng `projects/stablecoin-lite/final/programs/stablecoin-lite/src/lib.rs` (trừ địa chỉ `declare_id!`), `projects/stablecoin-lite/final/programs/stablecoin-lite/src/logic.rs` và `projects/stablecoin-lite/final/tests/stablecoin-lite.ts`. Project `final` của repo chạy test bằng `pnpm test` với wallet tạm trong `target/`; project tự tạo dùng `anchor test` với ví mặc định `~/.config/solana/id.json`.

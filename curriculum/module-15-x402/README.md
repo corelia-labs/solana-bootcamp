@@ -23,6 +23,14 @@ Xây và test API trả phí theo request theo x402 v2 trên Solana Devnet, dùn
 
 Project: [x402 Paywall](../../projects/x402-paywall/README.md). Reference: [x402 flow](../../notes/x402.md).
 
+## Tài liệu tham khảo
+
+- [docs.x402.org](https://docs.x402.org/introduction): tài liệu chính thức của giao thức x402.
+- [coinbase/x402](https://github.com/coinbase/x402): mã nguồn giao thức và các SDK `@x402/*` dùng ở bước 6 và 7.
+- [x402.org](https://www.x402.org/): trang của giao thức; facilitator công khai mà server của module dùng mặc định nằm ở `https://x402.org/facilitator`.
+- [Circle Testnet Faucet](https://faucet.circle.com/): nhận USDC Devnet cho ví payer (chọn USDC, mạng Solana Devnet).
+- [402 Payment Required](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/402) (MDN): mã trạng thái HTTP 402.
+
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 7 và Module 9.

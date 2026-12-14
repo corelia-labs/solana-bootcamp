@@ -30,7 +30,7 @@ Chỉ maker, trả toàn bộ A và close. Không thể refund state sai maker h
 
 ## 8.8 PDA signer
 
-`with_signer` sử dụng chính xác namespace, maker/seed bytes và bump của escrow đã validate.
+`CpiContext::new_with_signer` sử dụng chính xác namespace, maker/seed bytes và bump của escrow đã validate.
 
 ## 8.9 Security review
 

@@ -62,6 +62,14 @@ anchor build
 
 `anchor keys sync` ghi Program ID của máy bạn vào `declare_id!` và `Anchor.toml`. Build xong không lỗi là được; program mẫu (counter) sẽ được thay ở bước 1.
 
+Còn một dòng nữa cho section `[surfpool]` đã tạo ở trên, đặt ngay dưới `airdrop_addresses`:
+
+```toml
+block_production_mode = "clock"
+```
+
+Mặc định Surfpool chỉ tạo block khi có transaction, nên lúc test đứng chờ thì giờ trên chain cũng đứng yên. Dòng này cho Surfpool tạo block đều theo đồng hồ như mạng thật. Thiếu nó, test vote ở bước 4h báo `Poll chưa bắt đầu` dù đã chờ 5 giây (đã gặp với Surfpool 1.5.0). Các tùy chọn của `[surfpool]` có trong [tài liệu `Anchor.toml`](https://www.anchor-lang.com/docs/references/anchor-toml).
+
 <a id="vote-1"></a>
 ## Bước 1 — Ba account lưu dữ liệu
 
@@ -726,6 +734,8 @@ Chạy `anchor test`: `4 passing`.
 
 Chờ 5 giây để qua `start_time`. Chạy `anchor test`: `5 passing`.
 
+Nếu test này báo `Poll chưa bắt đầu`: kiểm tra dòng `block_production_mode = "clock"` ở [bước 0](#vote-0), và tắt việc nặng trên máy (render, encode) vì khi máy quá tải đồng hồ chain của validator chạy chậm hơn đồng hồ máy.
+
 ### 4i. Test vote trùng
 
 **Thêm vào cuối `describe`:**
@@ -799,7 +809,7 @@ Chạy `anchor test`: `7 passing` (test mới mới tạo poll thứ hai và can
     expect(otherState.votes.toNumber()).to.equal(0);
 ```
 
-Seeds của `candidate` tính bằng Poll thứ nhất nên không khớp candidate của poll thứ hai; nếu seeds khớp thì `has_one = poll` vẫn chặn. Chạy `anchor test`: `7 passing`.
+Seeds của `candidate` tính bằng Poll thứ nhất nên không khớp candidate của poll thứ hai; nếu seeds khớp thì `has_one = poll` vẫn chặn. Test này đứng trước test vote đúng giờ, lúc ví của test chưa có receipt, nên lỗi chắc chắn đến từ candidate sai chứ không phải từ receipt đã tồn tại. Chạy `anchor test`: `7 passing`.
 
 ### 5c. Thêm candidate sau giờ mở
 
@@ -824,7 +834,7 @@ Seeds của `candidate` tính bằng Poll thứ nhất nên không khớp candid
   });
 ```
 
-Chạy `anchor test`: `8 passing`. `tests/voting.ts` giờ giống `final/tests/voting.ts`.
+Mocha chạy test từ trên xuống: test này nằm cuối file, sau test đã chờ 5 giây, nên poll đã mở mà không phải chờ thêm. Chạy `anchor test`: `8 passing`. `tests/voting.ts` giờ giống `final/tests/voting.ts`.
 
 Chưa có test: vote sau `end_time` (phải chờ hết time window) và tràn `votes` (`u64::MAX`). Thử tự viết: tạo poll đóng sau vài giây rồi vote sau khi đóng, cần thấy `Poll đã kết thúc`.
 
@@ -861,7 +871,7 @@ VOTING_PROGRAM_ID=YOUR_PROGRAM_ID
 solana program show "$VOTING_PROGRAM_ID" --url devnet
 ```
 
-`Authority` phải là wallet học tập. Chạy bộ test trên Devnet để tạo poll demo:
+`Authority` phải là wallet học tập. Deploy trừ khoảng 0,9 Devnet SOL (rent của program) và tải luôn IDL lên chain. Chạy bộ test trên Devnet để tạo poll demo:
 
 ```bash
 anchor test --provider.cluster devnet --skip-deploy
@@ -874,7 +884,7 @@ Cần thấy `8 passing`. Mở [Explorer Devnet](https://explorer.solana.com/?cl
 
 **Khái niệm:** [frontend](./lessons.md#610-frontend)
 
-[Voting Frontend](../../projects/voting-app/frontend/README.md) là project của Module 9; ở đây chỉ chạy thử bản `final` với program của bạn. Poll do bộ test tạo chỉ mở 10 phút, nên chạy lại test Devnet ngay trước khi vote. Thay `~/code/solana-bootcamp` bằng nơi bạn clone repo:
+[Voting Frontend](../../projects/voting-app/frontend/README.md) là project của Module 9; ở đây chỉ chạy thử bản `final` với program của bạn. Poll do bộ test tạo chỉ mở 10 phút, nên chạy lại test Devnet ngay trước khi vote. Thay `~/code/solana-bootcamp` bằng nơi bạn clone repo; chưa clone thì chạy `git clone --depth 1 https://github.com/corelia-academy/solana-bootcamp.git ~/code/solana-bootcamp` trước khi chạy test, để thời gian clone không ăn vào 10 phút của poll:
 
 ```bash
 anchor test --provider.cluster devnet --skip-deploy

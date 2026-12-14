@@ -137,7 +137,7 @@ Ví giúp người dùng quản lý khóa và ký yêu cầu. Tài sản đượ
 
 | Khái niệm | Cách hiểu khi học |
 | --- | --- |
-| Public key / public address | Địa chỉ công khai; dùng để nhận tài sản và tra cứu account |
+| Public key / public address | Địa chỉ công khai; dùng để nhận tài sản và tra cứu account. Trên Solana là một chuỗi 32 đến 44 ký tự chữ và số |
 | Private key | Khóa bí mật dùng để tạo chữ ký; không gửi cho người khác |
 | Keypair | Cặp public key và private key; file keypair có chứa bí mật |
 | Seed phrase | Cụm từ khôi phục có thể tái tạo khóa của ví; cần giữ bí mật như private key |
@@ -226,7 +226,7 @@ Transaction signature giúp tra cứu giao dịch; nhận được signature ch�
 
 - **Program không giữ dữ liệu.** Như ở lesson 0.7, mọi trạng thái nằm trong account riêng. Một program có thể phục vụ hàng nghìn account, mỗi account là một bản ghi.
 - **Chạy song song.** Mỗi transaction ghi rõ trước các account sẽ đọc và ghi. Hai transaction không đụng cùng account có thể được xử lý cùng lúc, giống hai request không khóa cùng một dòng database. Xem [Transactions](https://solana.com/docs/core/transactions).
-- **Nhanh và phí thấp.** Phí cơ bản là 5.000 lamport cho mỗi chữ ký. Lamport là đơn vị nhỏ nhất của SOL: 1 SOL = 1 tỷ lamport, nên 5.000 lamport chỉ là 0,000005 SOL. Tháng 10/2026, mainnet kích hoạt Alpenglow, nâng cấp cách các validator đồng thuận, nhắm thời gian chốt giao dịch khoảng 150 ms. Xem [Fees](https://solana.com/docs/core/fees).
+- **Nhanh và phí thấp.** Phí cơ bản là 5.000 lamport cho mỗi chữ ký. Lamport là đơn vị nhỏ nhất của SOL: 1 SOL = 1 tỷ lamport, nên 5.000 lamport chỉ là 0,000005 SOL. Tháng 10/2026, mainnet kích hoạt Alpenglow, nâng cấp cách các validator đồng thuận, nhắm thời gian chốt giao dịch khoảng 150 ms. Xem [Fees](https://solana.com/docs/core/fees) và [Alpenglow](https://solana.com/upgrades/alpenglow).
 - **Lưu dữ liệu cần ký quỹ.** Account phải giữ một lượng SOL tối thiểu tùy theo kích thước dữ liệu; đóng account thì nhận lại. Xem [Accounts](https://solana.com/docs/core/accounts).
 
 ### Kiến trúc: ứng dụng Web2 và ứng dụng Web3
@@ -350,6 +350,8 @@ Với giao dịch nhận từ faucet, bên gửi cấp SOL và trả phí; bạn
 Nếu học cùng bạn, xin địa chỉ Solana Devnet của bạn ấy. Nếu học một mình, tạo thêm một account thứ hai trong Phantom (bấm avatar, thêm account mới) và copy địa chỉ Solana của account đó.
 
 Ở account đầu, bấm **Send → SOL**, dán địa chỉ người nhận và nhập **0.01**. Trước khi xác nhận, kiểm tra mạng là Devnet, đúng người nhận, đúng số lượng và phí mạng; giao dịch blockchain không hủy được, gửi nhầm địa chỉ là mất. Xem [hướng dẫn gửi của Phantom](https://help.phantom.com/articles/how-to-send-crypto-from-phantom-5530158379539).
+
+Trong video, bước này gửi 1 SOL sang Account 2; trên Devnet số lượng nào nhỏ hơn số dư cũng được. Gửi xong, nút **View transaction** của Phantom mặc định mở [Solscan](https://solscan.io/?cluster=devnet), một explorer khác hiển thị cùng dữ liệu với Solana Explorer. Trên Solscan cũng phải chọn đúng cluster Devnet; để nhầm Mainnet thì không tìm thấy giao dịch.
 
 **Bạn vừa làm gì?** Ví dùng private key ký transaction rồi gửi qua RPC lên Devnet. Mở giao dịch trên Explorer: lần này ví của bạn là bên gửi và là fee payer, số dư giảm 0.01 SOL cộng phí, bên nhận tăng đúng 0.01 SOL.
 

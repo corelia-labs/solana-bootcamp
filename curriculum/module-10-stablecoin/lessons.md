@@ -14,7 +14,7 @@ Allowance PDA theo config + minter giới hạn quyền mint. Grant/revoke chỉ
 
 ## 10.4 Pause/unpause
 
-Pause là emergency control, không phải cơ chế che lỗi. Định nghĩa rõ instruction nào bị chặn và ai có quyền unpause.
+Pause là emergency control, không phải cơ chế che lỗi. Định nghĩa rõ instruction nào bị chặn và ai có quyền unpause. Ở project này pause chỉ chặn `authorized_mint`; `burn`, `set_minter` và `set_paused` vẫn chạy, và chỉ admin unpause được.
 
 ## 10.5 Authorized mint
 
@@ -26,11 +26,11 @@ Holder burn token của chính mình; cập nhật supply tự động qua Token
 
 ## 10.7 Freeze/force-transfer
 
-Thảo luận trade-off kiểm soát/composability và disclosure. Không triển khai force-transfer như default “stablecoin feature”.
+Thảo luận trade-off kiểm soát/composability và disclosure. Không triển khai force-transfer như default “stablecoin feature”. Project tạo mint với freeze authority `None`; với SPL Token, quyền đã trống thì không gán lại được, nên không ai đóng băng được token account của holder. Dự án nào bật freeze/force-transfer phải công bố ai giữ quyền, dùng khi nào và quy trình kiểm soát.
 
 ## 10.8 Token-2022
 
-Giới thiệu extension-enabled mint/account, program ID khác và nhu cầu kiểm tra extension compatibility.
+Giới thiệu extension-enabled mint/account, program ID khác (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`) và nhu cầu kiểm tra extension compatibility. Các extension gần bài này nhất: permanent delegate (một dạng force-transfer) và default account state (account mới mặc định bị đóng băng); ngoài ra có transfer fee, transfer hook, metadata. Program dùng `Interface<TokenInterface>` nên nhận cả hai token program, nhưng mint có extension cần nhiều hơn 82 byte và phải khởi tạo extension trước `initialize_mint2`. Xem [Extension Guide](https://www.solana-program.com/docs/token-2022/extensions) và [Extensions trong Anchor](https://www.anchor-lang.com/docs/tokens/extensions).
 
 ## 10.9 Tests
 
@@ -38,7 +38,7 @@ Admin/minter roles, pause, revoke, allowance/cap boundary, wrong mint, overflow 
 
 ## 10.10 Thiết kế admin client
 
-Lập contract cho client hiển thị admin, paused, supply/cap và minters; mô tả transaction confirmation cùng error catalogue. Đây là bài thiết kế dựa trên IDL, không phải frontend được cung cấp sẵn trong project.
+Lập contract cho client hiển thị admin, paused, supply/cap và minters; mô tả transaction confirmation cùng error catalogue (lỗi 6000–6004 của program, cộng lỗi của Anchor và System Program đã gặp trong test). Danh sách minter là mọi account `MinterAllowance` có field `config` trùng Config; field này nằm ngay sau 8 byte discriminator nên client lọc được theo vị trí byte. Đây là bài thiết kế dựa trên IDL, không phải frontend được cung cấp sẵn trong project.
 
 ## Protocol contract
 

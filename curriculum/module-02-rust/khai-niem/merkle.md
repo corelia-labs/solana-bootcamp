@@ -31,7 +31,7 @@ Người kiểm tra đã có root đáng tin và biết các quy tắc băm. Ng�
 | 2 | CD, hướng bên phải | ROOT' = N(AB,CD) |
 | Kết luận | Root đã biết từ trước | ROOT' có bằng ROOT không? |
 
-Proof không cần gửi C/D riêng vì chỉ cần CD để đi từ AB lên root. Với bốn leaf có hai sibling hash. Với n là lũy thừa 2, có log2(n) sibling hashes; theo quy tắc của lab, cây lẻ có ceil(log2(n)) tầng khi n > 1.
+Proof không cần gửi C/D riêng vì chỉ cần CD để đi từ AB lên root. Với bốn leaf có hai sibling hash. Với n là lũy thừa 2, có log2(n) sibling hashes; theo quy tắc của lab, cây lẻ có ceil(log2(n)) tầng khi n > 1. Ví dụ: 4 khách cần 2 hash, 1.000 khách cần 10 hash, 1.000.000 khách chỉ cần 20 hash. Danh sách lớn gấp nghìn lần mà proof chỉ dài thêm 10 hash.
 
 ## 4. Vì sao index và hướng quan trọng?
 

@@ -24,6 +24,23 @@ Cung cấp Solana read và write có giới hạn qua MCP server có cấu trúc
 
 Project: [MCP Solana Server](../../projects/mcp-solana-server/README.md). Reference: [MCP architecture](../../notes/mcp.md).
 
+## Tài liệu tham khảo
+
+Các trang video Module 16 dẫn tới, xếp theo thứ tự xuất hiện:
+
+- [Build with AI agents](https://solana.com/developers/docs/intro/coding-with-agents): MCP server có sẵn của Solana cho coding agent.
+- [Solana RPC HTTP Methods](https://solana.com/developers/docs/rpc/http): danh sách RPC method thật đứng sau `RpcPort`.
+- [getTokenAccountsByOwner](https://solana.com/developers/docs/rpc/http/gettokenaccountsbyowner): bản RPC thật của `get_token_holdings`.
+- [Transaction Confirmation & Expiration](https://solana.com/developers/cookbook/transactions/confirmation): transaction thật có thể hết hạn trước khi confirm.
+- [simulateTransaction](https://solana.com/developers/docs/rpc/http/simulatetransaction): simulation thật nhận gì và trả gì.
+- [How to Send SOL](https://solana.com/developers/cookbook/transactions/send-sol): gửi SOL bằng client TypeScript. Trang mở mặc định ở tab Kit; các module trước của khóa dùng `@solana/web3.js` 1.x, ứng với tab "Web3.js (legacy)".
+
+Công cụ dùng trong code-along:
+
+- [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro): tài liệu của giao thức.
+- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk): package `@modelcontextprotocol/sdk`.
+- [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector): công cụ thử server ở Bước 4.
+
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 3 và Module 5.

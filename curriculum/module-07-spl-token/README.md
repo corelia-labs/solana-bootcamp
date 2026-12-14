@@ -6,7 +6,18 @@ Giải thích và thao tác an toàn với mint, token account, ATA và token au
 
 ## Bài học
 
-Đọc [nội dung chi tiết từng lesson](./lessons.md), rồi gõ theo [code-along từng bước](./code-along.md) từ project trống đến bản `final`.
+Xem video, đọc [nội dung chi tiết từng lesson](./lessons.md), rồi làm bài tập: gõ theo [code-along từng bước](./code-along.md) từ project trống đến bản `final`.
+
+Video của module gồm 6 bài. Năm bài đầu dạy token bằng docs của Solana và `spl-token` CLI trên Devnet; bài cuối ôn lại và giao lab TypeScript làm bài tập:
+
+1. Token trên Solana: các khái niệm chính
+2. Mint account, token account và ATA
+3. Tạo token và mint bằng `spl-token` CLI
+4. Chuyển token và burn
+5. Freeze và Token-2022
+6. Recap và bài tập (lab [SPL Token Basics](../../projects/token-basics/README.md))
+
+Các lệnh CLI trong video được ghi lại ở [Thực hành bằng `spl-token` CLI](./lessons.md#thực-hành-bằng-spl-token-cli-trên-devnet-theo-video). Nội dung giáo trình chia theo 10 mục:
 
 1. Mint account
 2. Token account
@@ -26,6 +37,15 @@ Project: [SPL Token Basics](../../projects/token-basics/README.md). Reference: [
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 3 và Module 5.
+
+## Tài liệu tham khảo
+
+- [Tokens on Solana](https://solana.com/docs/tokens): docs chính thức về mint account, token account, ATA và hai token program.
+- [Token Extensions](https://solana.com/docs/tokens/extensions): danh sách extension của Token-2022 (video Freeze và Token-2022).
+- [SPL Token CLI](https://www.solana-program.com/docs/token): tài liệu lệnh `spl-token` (`create-token`, `create-account`, `mint`, `transfer`, `authorize`).
+- [Token-2022](https://www.solana-program.com/docs/token-2022): Token-2022 khác Token Program cổ điển ở đâu.
+- [Solana Explorer](https://explorer.solana.com/?cluster=devnet): xem mint, token account, Mint Authority và Freeze Authority trên Devnet.
+- [Solana Faucet](https://faucet.solana.com/): xin Devnet SOL để trả phí cho các lệnh CLI.
 
 ## Điều hướng
 
