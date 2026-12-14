@@ -44,7 +44,8 @@ expected = %w[
   module-13-indexing module-14-forecasting module-15-x402 module-16-mcp
   module-17-ai-agents module-18-security
 ].sort
-actual = Dir.children("curriculum").select { |name| File.directory?(File.join("curriculum", name)) }.sort
+optional = %w[module-19-career bonus-ai-coding-agents bonus-playground-docs]
+actual = Dir.children("curriculum").select { |name| File.directory?(File.join("curriculum", name)) }.sort - optional
 missing = expected - actual
 extra = actual - expected
 unless missing.empty? && extra.empty?

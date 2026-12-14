@@ -577,7 +577,7 @@ describe("PrivacyState.consume", () => {
 
 ### 5a. Cài nargo và bb đúng phiên bản
 
-Mở [noir-lang.org → Getting Started → Quick Start](https://noir-lang.org/docs/getting_started/quick_start). Chạy lệnh cài `noirup` trên trang đó, mở terminal mới, rồi chọn phiên bản của khóa học:
+Mở trang [Getting Started Manually](https://noir-lang.org/docs/getting_started_manually) của docs Noir (địa chỉ cũ `getting_started/quick_start` giờ chuyển về trang này). Chạy lệnh cài `noirup` trên trang đó, mở terminal mới, rồi chọn phiên bản của khóa học:
 
 ```bash
 curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
@@ -594,6 +594,8 @@ bb --version
 ```
 
 macOS, Linux và WSL dùng cùng lệnh. Trên Windows chạy trong Ubuntu của WSL.
+
+`nargo` và `bb` phải đi đúng cặp phiên bản này. Docs Noir đang ở bản mới hơn; lệnh và output trong bài theo phiên bản của khóa học.
 
 ### 5b. Tạo project Noir
 
@@ -1298,7 +1300,7 @@ describe("privacy verifier boundary", () => {
 });
 ```
 
-`anchor test`: `0 passing`.
+`anchor test`: `0 passing`. `anchor test` tự bật validator local ở port 8899; nếu báo port đang bận thì còn một validator hoặc Surfpool khác đang chạy, tắt nó trước.
 
 ### 9b. Tạo state một lần trước mọi test
 

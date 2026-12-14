@@ -108,6 +108,10 @@ TypeScript verifier nhận witness nên **không zero-knowledge**; nó chỉ là
 Noir đánh dấu witness private mặc định và đánh dấu root/nullifier/output/domain là `pub`. Circuit
 dùng `std::hash::pedersen_hash`, recompute tree hai tầng và assert mọi invariant.
 
+Pedersen hash rẻ hơn SHA-256 nhiều khi tính trong proof, nên commitment của hai tầng không trùng
+byte, chỉ trùng luật. Nullifier trong circuit là `H(secret, leaf_index, domain)`: không có tham số
+`program_id` riêng như tầng TypeScript, `domain` là một `Field` đại diện cho cả ứng dụng lẫn mạng.
+
 Workflow:
 
 ```text
@@ -153,7 +157,8 @@ dùng `init` khiến lần consume thứ hai thất bại ngay cả khi hai requ
 
 ## 12.9 Token-2022 Confidential Transfers không phải Noir verifier
 
-Token-2022 Confidential Transfer extension dùng encrypted balances và các proof type cụ thể được
+Token-2022 Confidential Transfer extension mã hóa số dư và số lượng chuyển; địa chỉ gửi, nhận vẫn
+công khai. Extension dùng các proof type cụ thể được
 ZK ElGamal Proof Program của Solana hỗ trợ. Proof có thể được verify thành proof-context account,
 sau đó Token-2022 instruction tham chiếu context đó.
 
@@ -164,6 +169,7 @@ và audit riêng. Module chỉ đối chiếu hai kiến trúc, không giả v�
 Tài liệu:
 
 - [Solana confidential transfers](https://solana.com/docs/tokens/extensions/confidential-transfer/create-token-account)
+- [ZK ElGamal Proof Program](https://docs.anza.xyz/runtime/zk-elgamal-proof)
 - [Noir local proving workflow](https://noir-lang.org/docs/getting_started_manually)
 
 ## 12.10 Threat model và giới hạn

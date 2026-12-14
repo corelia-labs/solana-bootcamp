@@ -32,6 +32,16 @@ Xem [bản đồ phụ thuộc](../docs/module-dependencies.md) để biết pre
 
 Module 12-14 là ba hướng chuyên sâu tự chọn độc lập. Module 15-17 tạo thành AI/Agent track.
 
+## Phần mở rộng
+
+Ba trang dưới đây đi kèm video của khóa nhưng không bắt buộc để hoàn thành khóa học và không có sản phẩm nộp.
+
+| Trang | Nội dung | Nên học sau |
+| --- | --- | --- |
+| [Module 19: Con đường sự nghiệp với Solana](./module-19-career/README.md) | Thị trường, việc làm, bounty, startup, pháp lý và lộ trình 90 ngày | Module 18 |
+| [Bonus: Làm việc với AI khi phát triển trên Solana](./bonus-ai-coding-agents/README.md) | Solana MCP, Solana skill, vòng làm việc và kiểm chứng code AI viết | Module 5 |
+| [Bonus: Solana Playground và docs mới](./bonus-playground-docs/README.md) | Playground trong trình duyệt và cách tra docs mới của Solana | Module 5 |
+
 ## Tài nguyên dùng chung
 
 - [Nội dung chi tiết từng lesson](./module-00-orientation/lessons.md) — bắt đầu từ Module 0 và đi theo liên kết của từng module
