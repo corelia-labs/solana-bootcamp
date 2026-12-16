@@ -4,10 +4,11 @@
 | --- | --- | --- |
 | [PDA Counter](./pda-counter/README.md) | Anchor state, PDA, constraints | Per-user counter |
 | [Voting App](./voting-app/README.md) | Multiple PDAs, time, receipts | Tested voting program |
-| [Voting Frontend](./voting-app/frontend/README.md) | Wallet, confirmation, refetch | Voting client UI |
+| [Voting Frontend](./voting-app/frontend/README.md) | Bản chạy thử IDL ở Module 6 | Voting client UI |
 | [Vote Indexer](./voting-app/indexer/README.md) | Events, idempotent ingest, checkpoint | Event indexer và REST API |
 | [SPL Token Basics](./token-basics/README.md) | Mint, ATA, authorities | Token operation labs |
 | [Escrow](./escrow/README.md) | CPI, vault PDA, atomic settlement | Token escrow |
+| [Escrow Frontend](./escrow/frontend/README.md) | Wallet, IDL client, confirmation, refetch | Escrow client UI (Module 9) |
 | [Stablecoin Lite](./stablecoin-lite/README.md) | Roles, pause, allowance | Admin token protocol |
 | [Simple AMM](./simple-amm/README.md) | Vaults, LP shares, swap math | Constant-product pool |
 | [Forecasting App](./forecasting-app/README.md) | State machine, fake points, claim receipt | Prediction app dùng điểm giả lập |

@@ -6,6 +6,8 @@ Maker khóa token A; taker trả token B; program settlement nguyên tử hoặc
 
 > Mã nguồn đã đủ bốn trạng thái: [starter](./starter/README.md) → [checkpoint 1](./checkpoint-1/README.md) → [checkpoint 2](./checkpoint-2/README.md) → [final](./final/README.md).
 
+- [`frontend/`](./frontend/README.md): Escrow Frontend của Module 9.
+
 ## Mô hình state
 
 | Account | PDA seeds | Key fields |

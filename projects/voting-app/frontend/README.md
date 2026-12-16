@@ -1,6 +1,6 @@
 # Voting Frontend
 
-Project Module 9 dùng lại Voting App Module 6, giữ program interface ổn định và tập trung vào wallet/transaction UX.
+Frontend mẫu cho Voting App của Module 6, chạy thử ở bước cuối module đó. Module 9 viết [Escrow Frontend](../../escrow/frontend/README.md). Project này giữ program interface ổn định và tập trung vào wallet/transaction UX.
 
 ![Frontend flow](../../../notes/images/frontend-flow.png)
 

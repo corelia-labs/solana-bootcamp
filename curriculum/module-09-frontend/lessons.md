@@ -1,69 +1,79 @@
 # Nội dung bài học — Module 9
 
-## 9.1 IDL contract
+## 9.0 Luồng dữ liệu
 
-IDL mô tả instruction, args, accounts, errors và account types. Đối chiếu một handler Rust với entry IDL tương ứng.
+`Nút bấm → Program (từ IDL) → ví ký → RPC gửi → mạng xác nhận → đọc lại account → màn hình`.
 
-## 9.2 TypeScript client
+Nhiều lỗi frontend blockchain đến từ việc làm sai thứ tự này. Ví dụ: xóa offer khỏi màn hình ngay khi người dùng bấm, trong khi giao dịch chưa thành công. Trang của module luôn đọc lại dữ liệu sau khi mạng xác nhận.
 
-Tạo typed `Program`, provider và connection. Program ID, IDL và cluster phải cùng deployment.
+## 9.1 Công cụ của trang web
 
-## 9.3 Wallet connection
+- **HTML** là khung, **CSS** là cách trình bày, **JavaScript** là phản ứng khi người dùng bấm.
+- **React** vẽ giao diện theo dữ liệu. Component là một hàm viết hoa, trả về thứ cần vẽ. State là dữ liệu của component; state đổi thì React vẽ lại. Ở đây state chính là danh sách offer.
+- **TypeScript** thêm kiểu cho giá trị. `anchor build` sinh kiểu từ struct Rust: struct → IDL → kiểu TypeScript, nên gõ sai tên field là thấy lỗi ngay. Số `u64` của Rust thành `BN`. Kiểu chỉ có lúc viết code, không còn khi chạy.
+- **Vite** là dev server lúc viết code (`pnpm dev`) và công cụ đóng gói khi xong (`pnpm run build`).
+- **Tailwind CSS** là bộ class dựng sẵn, mỗi class làm một việc, viết ngay trong JSX.
 
-Wallet adapter cung cấp public key và signing capability; app không bao giờ đọc private key. Xử lý disconnected/connecting/connected.
+AI viết code hộ được, nhưng bạn vẫn cần đọc hiểu: trang này đưa giao dịch cho người dùng ký.
 
-## 9.4 Build transaction
+## 9.2 Kết nối ví
 
-Validate form, convert units, derive PDA, chọn accounts và instruction. Có thể mô phỏng trước khi xin ký.
+Phantom là extension chạy tách riêng với trang web. Private key được mã hóa và cất trong bộ nhớ của Phantom, trang không đọc được. SOL và token nằm trên blockchain, không nằm trong Phantom. Phantom gắn vào trang một "cổng" (provider) để trang gửi yêu cầu.
 
-## 9.5 Send/confirm
+Có 2 bước:
 
-Phân biệt signature được trả về với confirmed success. Dùng commitment, blockhash/lastValidBlockHeight và retry có idempotency.
+1. **Kết nối:** trang xin phép, người dùng đồng ý, trang nhận được địa chỉ ví. Lúc này trang chưa chuyển được gì.
+2. **Ký:** trang soạn giao dịch và đưa cho Phantom, người dùng xem và duyệt, Phantom ký bên trong nó rồi chỉ trả chữ ký ra ngoài.
 
-## 9.6 Read account data
+Trên điện thoại, Phantom là một app riêng nên Chrome không thấy cổng ví. Có 2 cách:
 
-Fetch một PDA hoặc `all` có filter phù hợp; hiểu discriminator và serialization; không scan không giới hạn.
+| Cách | Chạy ở đâu |
+| --- | --- |
+| [Mobile Wallet Adapter](https://docs.solanamobile.com/mobile-wallet-adapter/web-apps): chuyển qua lại giữa trình duyệt và app ví | Chrome trên Android, không có trên iPhone |
+| Mở trang bằng trình duyệt nằm trong app Phantom | Android và iPhone |
 
-## 9.7 UI states
+Trong code, Wallet Adapter lo phần nói chuyện với ví. `ConnectionProvider` giữ kết nối, `WalletProvider` giữ ví, `WalletModalProvider` mở bảng chọn. Component bên trong lấy ra bằng `useConnection` và `useAnchorWallet`.
 
-Loading, empty, success, user rejection, simulation error, onchain custom error và RPC error cần message khác nhau.
+## 9.3 IDL và đọc offer
 
-## 9.8 Explorer links
+IDL cho biết program có instruction nào và account nào. `AnchorProvider` gộp kết nối với ví. IDL cộng provider thành `Program`, và cả trang chỉ dùng 2 cách gọi:
 
-Link signature/address/program phải có cluster query đúng Devnet/localnet context.
+- `program.account.escrow.all()` để đọc;
+- `program.methods.<tên>(…)` để gửi giao dịch.
 
-## 9.9 Freshness
+Program ID nằm trong IDL, nên IDL phải là bản của đúng program đã deploy lên mạng mà trang đang đọc. Số lượng trên chain là đơn vị nhỏ nhất, phải chia theo decimals của mint trước khi hiện.
 
-Chọn refetch-after-confirmation, polling hoặc subscription theo nhu cầu; cleanup listener khi component unmount.
+## 9.4 Gửi giao dịch
 
-## 9.10 Failed transaction UX
+Một lần bấm đi qua 4 bước: ví ký, RPC gửi, mạng xác nhận, trang đọc lại danh sách. `.rpc()` của Anchor lo 3 bước đầu và chỉ trả về signature khi giao dịch đạt mức `commitment` đã chọn (`confirmed`).
 
-Không auto-resubmit action tài chính mù quáng. Hiển thị nguyên nhân, giữ form state và chỉ retry khi biết action chưa thực thi.
+Trang cần cho người dùng thấy 3 trạng thái: đang chờ, thành công, lỗi. Khóa nút trong lúc chờ để không gửi 2 lần. Lỗi từ program (như số lượng bằng 0) hiện nguyên dòng chữ viết trong `#[msg(…)]`. Link Explorer phải có `?cluster=devnet`, thiếu nó thì Explorer tìm trên Mainnet.
 
-## Lab
+Không tự động gửi lại một giao dịch chuyển token khi chưa biết lần trước đã thành công hay chưa.
 
-Thêm frontend cho Voting hoặc Escrow với create/read/action flow, explicit UI states và Explorer evidence.
+## 9.5 Hoàn lại và nhận offer
 
-## Project mẫu: Voting Frontend
+`refund` và `take` dùng chung hàm `run` với `make`. Khác nhau ở account:
 
-Frontend dùng Voting App từ Module 6. Program interface không đổi; UI chỉ xây instruction, yêu cầu wallet ký, confirm transaction và refetch state. Mock mode cho phép chạy/test không cần validator; Devnet mode dùng program ID và IDL được cấu hình rõ ràng.
+- `refund` chỉ cần maker và token account A của maker.
+- `take` có 2 người và 2 loại token. Người nhận có thể chưa có token account A, maker có thể chưa có token account B, nên trang gắn thêm 2 instruction `createAssociatedTokenAccountIdempotent` chạy trước. Tất cả nằm chung một giao dịch: hoặc xong hết, hoặc không có gì xảy ra.
 
-## Data flow
+Trang chỉ hiện nút hoàn lại cho maker, nhưng đó là giao diện. Người chặn thật là program, như đã test ở Module 8.
 
-`IDL → VotingClient → wallet → send transaction → confirm → refetch Poll/Candidate → render`. Không cập nhật vote count như đã thành công trước confirmation. Explorer URL phải lấy cluster hiện tại thay vì hardcode.
+## Làm thêm
 
-## UI states bắt buộc
+Những phần video không làm, nên thử khi đã chạy xong:
 
-- wallet disconnected và đang connecting;
-- initial loading, empty polls và fetch error;
-- awaiting signature, confirming, success;
-- user rejected signature và program error;
-- stale state cần refetch/retry.
-
-## Test matrix
-
-Mock wallet để test disconnected/rejected signature; mock client để test failed confirmation và stale fetch; assert vote button bị disable khi pending; assert Explorer URL đúng local/devnet; assert successful vote gọi refetch đúng một lần.
+- Bắt lỗi của `load()` và báo lên màn hình khi RPC không trả lời.
+- Đọc `decimals` của từng mint thay cho hằng số `UNIT`.
+- Đọc lại danh sách định kỳ, để thấy offer của người khác mà không phải tải lại trang.
+- Lọc offer theo maker bằng filter của `all()` thay vì đọc tất cả.
+- Dịch các lỗi thường gặp (từ chối ký, thiếu SOL, thiếu token) thành câu dễ hiểu.
 
 ## Hoàn thành module khi
 
-Học viên chạy được mock mode, copy IDL Module 6 vào `src/idl/voting.json` để chuyển sang Anchor mode, kết nối Devnet wallet, vote trên program Module 6, thấy confirmation/error rõ ràng và reload trang vẫn đọc đúng onchain state.
+- Trang kết nối được Phantom trên Devnet và hiện đúng Program ID của bạn.
+- Nhập số lượng 0 thì thấy lỗi của program.
+- Tạo offer, hoàn lại, rồi tạo lại và nhận bằng ví thứ 2; số dư khớp 100 token A và 2,5 token B.
+- Có link Explorer Devnet của cả 3 loại giao dịch.
+- Tải lại trang, danh sách vẫn đúng với dữ liệu trên chain.

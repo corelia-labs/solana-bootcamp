@@ -33,6 +33,8 @@ id.json
 
 # IDL do học viên tự build (program ID riêng)
 projects/voting-app/frontend/*/src/idl/*.json
+projects/escrow/frontend/*/src/idl/*.json
+projects/escrow/frontend/*/src/idl/*.ts
 
 # Bài làm Rust của học viên (Module 2)
 curriculum/module-02-rust/*/practice/

@@ -46,7 +46,7 @@ flowchart TB
 
 Hai phần mở rộng của Voting App nằm ngay trong project này, cũng chia `starter`, `checkpoint-1`, `checkpoint-2`, `final`:
 
-- [`frontend/`](./frontend/README.md): Voting Frontend của Module 9.
+- [`frontend/`](./frontend/README.md): Voting Frontend, dùng để chạy thử IDL ở cuối Module 6.
 - [`indexer/`](./indexer/README.md): Vote Indexer của Module 13; `indexer/final/voting` là bản `final` ở trên thêm event `VoteCast`.
 
 ## Test bắt buộc
