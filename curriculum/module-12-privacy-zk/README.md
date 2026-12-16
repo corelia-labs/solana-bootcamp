@@ -39,6 +39,16 @@ Lab nằm tại [exercises/privacy-zk-lab](../../exercises/privacy-zk-lab/README
 - Anchor CPI/replay tests;
 - [threat-model worksheet](./threat-model.md) đã điền.
 
+## Tài liệu tham khảo
+
+Các trang docs video Module 12 dẫn tới:
+
+- [Getting Started Manually](https://noir-lang.org/docs/getting_started_manually) (docs Noir): cài `noirup`, `bbup`, rồi `nargo check`, `nargo execute`, `bb prove`, `bb verify`. Docs đang ở bản mới hơn; khóa học ghim `nargo 1.0.0-beta.20` và `bb 3.0.0-nightly.20251104`.
+- [Hash methods](https://noir-lang.org/docs/libraries/standard_library/cryptographic_primitives/hashes) (docs Noir): `std::hash::pedersen_hash` mà circuit dùng.
+- [Tests](https://noir-lang.org/docs/tooling/tests) (docs Noir): `#[test]`, `#[test(should_fail)]` và `nargo test --show-output`.
+- [ZK ElGamal Proof Program](https://docs.anza.xyz/runtime/zk-elgamal-proof) (docs Agave): các loại proof cố định mà Token-2022 Confidential Transfers dùng, và context state account.
+- [Confidential Transfer](https://solana.com/docs/tokens/extensions/confidential-transfer/create-token-account) (docs Solana): luồng tạo token account có confidential transfer.
+
 ## Điều kiện tiên quyết
 
 Hoàn thành Module 3 và Module 5. Noir và Barretenberg chỉ cần cài nếu làm tầng 2; Anchor

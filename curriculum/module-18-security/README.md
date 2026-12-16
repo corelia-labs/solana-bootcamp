@@ -50,4 +50,4 @@ Hoàn thành các project thuộc track đã chọn.
 
 ## Điều hướng
 
-Module trước: [Module 17](../module-17-ai-agents/README.md) · [Capstone](../../capstones/README.md) · [Bản đồ phụ thuộc](../../docs/module-dependencies.md)
+Module trước: [Module 17](../module-17-ai-agents/README.md) · Module tiếp theo: [Module 19](../module-19-career/README.md) · [Capstone](../../capstones/README.md) · [Bản đồ phụ thuộc](../../docs/module-dependencies.md)
