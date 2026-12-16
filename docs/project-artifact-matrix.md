@@ -5,7 +5,8 @@
 | PDA Counter | [README](../projects/pda-counter/README.md) | Counter PDA theo owner | Anchor TS tests/client | owner, seeds, overflow/underflow |
 | Voting App | [README](../projects/voting-app/README.md) | Poll/Candidate/Receipt PDAs | Voting Frontend | authority, time, duplicate vote |
 | SPL Token | [README](../projects/token-basics/README.md) | Mint/ATA, không có custom PDA | TypeScript client | mint/owner/decimals/supply |
-| Escrow | [README](../projects/escrow/README.md) | Escrow PDA + vault ATA | CPI/client flow | substitution, donation, replay |
+| Escrow | [README](../projects/escrow/README.md) | Escrow PDA + vault ATA | Escrow Frontend | substitution, donation, replay |
+| Escrow Frontend | [README](../projects/escrow/frontend/README.md) | Dùng Escrow PDA và vault ATA của Escrow, không tạo PDA | wallet → confirm → refetch | cluster, decimals, sai IDL |
 | Voting Frontend | [README](../projects/voting-app/frontend/README.md) | Dùng PDAs của Voting, không tạo PDA | wallet → confirm → refetch | rejection, stale state, cluster |
 | Stablecoin Lite | [README](../projects/stablecoin-lite/README.md) | Config/Allowance PDAs | Admin/minter client | role, pause, allowance, cap |
 | Simple AMM | [README](../projects/simple-amm/README.md) | Pool PDA, vaults, LP mint | Liquidity/swap client | rounding, slippage, wrong vault |

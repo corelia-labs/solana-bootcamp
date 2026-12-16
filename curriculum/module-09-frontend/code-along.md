@@ -1,710 +1,168 @@
-# Voting Frontend — Code-along từng bước
+# Escrow Frontend — Code-along từng bước
 
-Bài này viết [Voting Frontend](../../projects/voting-app/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Mỗi bước gõ một đoạn ngắn rồi build, test hoặc mở trình duyệt ngay. Bước cuối ra đúng code `final` (trừ `name` trong `package.json`, `pnpm-lock.yaml` và `src/idl/README.md` của repo); `starter`, `checkpoint-1`, `checkpoint-2` và `final` chỉ để đối chiếu.
+Bài này viết [Escrow Frontend](../../projects/escrow/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Cách làm lấy từ docs Vite, Tailwind CSS, Solana và Anchor. Bước cuối ra đúng code [`final`](../../projects/escrow/frontend/final/README.md): 4 file code, 1 file CSS và `index.html`.
 
-Cần làm xong [Voting App Module 6](../module-06-voting/code-along.md), có program đã deploy Devnet tại `~/code/bootcamp-labs/voting`. Node 24 và pnpm theo [docs/setup.md](../../docs/setup.md). Ví Phantom bật Testnet Mode, chọn Devnet, có Devnet SOL.
+Cần chuẩn bị:
+
+- [Escrow Module 8](../module-08-escrow/code-along.md) tại `~/code/bootcamp-labs/escrow`, đã `anchor build`. Toolchain theo [docs/setup.md](../../docs/setup.md): Solana CLI 4.1.2, Anchor 1.2.1, Node 24, pnpm.
+- Ví `~/.config/solana/bootcamp-devnet.json` có từ 2 Devnet SOL (deploy cần khoảng 1,5). CLI phải trỏ Devnet và đúng keypair này.
+- Phantom bật Testnet Mode, chọn Solana Devnet, có 2 account và ít Devnet SOL ở account 1. Chỉ dùng ví học tập.
 
 <a id="fe-0"></a>
 ## Bước 0 — Tạo project
 
-**Khái niệm:** [TypeScript client](./lessons.md#92-typescript-client)
+**Khái niệm:** [HTML, React, TypeScript, Vite và Tailwind CSS](./lessons.md#91-công-cụ-của-trang-web)
 
-### 0a. Thư mục và `package.json`
+### 0a. Tạo project bằng Vite
 
-Tạo project ngoài repo khóa học, cạnh `voting` của Module 6. Trên Windows dùng filesystem của WSL như `~/code`, không dùng `/mnt/c`. Nếu ở Module 6 bạn đã chép bản chạy thử vào `~/code/bootcamp-labs/voting-frontend`, đổi tên nó trước (ví dụ `mv voting-frontend voting-frontend-m6`).
-
-```bash
-mkdir -p ~/code/bootcamp-labs/voting-frontend
-cd ~/code/bootcamp-labs/voting-frontend
-```
-
-Tạo `package.json`:
-
-<!-- file: package.json; mode: create -->
-```json
-{
-  "name": "voting-frontend",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
-  }
-}
-```
-
-### 0b. Cài React, Vite, TypeScript, Vitest
+Lệnh lấy từ [Getting Started của Vite](https://vite.dev/guide/). Tạo project cạnh `escrow`; trên Windows dùng filesystem của WSL như `~/code`, không dùng `/mnt/c`.
 
 ```bash
-pnpm add -E react@19.2.7 react-dom@19.2.7
-pnpm add -D -E vite@8.1.5 @vitejs/plugin-react@6.0.4
-pnpm add -D typescript@^5.7.3 @types/react@^19.0.0 @types/react-dom@^19.0.0 vitest@^3.0.0
+cd ~/code/bootcamp-labs
+pnpm create vite@latest escrow-frontend --template react-ts
 ```
 
-`-E` ghi đúng phiên bản (không có `^`). `package.json` giờ có `dependencies` và `devDependencies` giống `final`.
-
-### 0c. Cấu hình TypeScript
-
-<!-- file: tsconfig.json; mode: create -->
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": false,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "types": ["vitest/globals"]
-  },
-  "include": ["src", "tests", "vite.config.ts"]
-}
-```
-
-### 0d. Vite, trang HTML và React đầu tiên
-
-<!-- file: vite.config.ts; mode: create -->
-```ts
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()] });
-```
-
-<!-- file: index.html; mode: create -->
-```html
-<div id="root"></div><script type="module" src="/src/main.tsx"></script>
-```
-
-<!-- file: src/main.tsx; mode: create -->
-```tsx
-import { createRoot } from "react-dom/client";
-
-createRoot(document.getElementById("root")!).render(<h1>Voting App</h1>);
-```
+Nếu được hỏi có cài và chạy luôn không thì chọn không. Rồi chạy:
 
 ```bash
-pnpm build
+cd escrow-frontend
+pnpm install
 pnpm dev
 ```
 
-`pnpm build` chạy `tsc` rồi `vite build`, kết thúc bằng `✓ built in …`. `pnpm dev` in địa chỉ `http://localhost:5173/`; mở ra thấy chữ **Voting App**. Dừng bằng `Ctrl+C` khi cần chạy lệnh khác.
+Mở `http://localhost:5173/`: thấy trang mặc định của template với nút **Count is 0**. Mọi lệnh còn lại chạy tại `~/code/bootcamp-labs/escrow-frontend`, trừ khi ghi khác.
+
+### 0b. Template có gì
+
+`index.html` là trang duy nhất và có ô `<div id="root">`. `src/main.tsx` tìm ô đó và đưa React vào. `src/App.tsx` là component đầu tiên. `pnpm dev` là dev server; `pnpm run build` kiểm tra kiểu bằng `tsc` rồi gom mọi thứ vào `dist/`. Template bật `noUnusedLocals`, nên khai báo mà chưa dùng thì build báo lỗi.
+
+### 0c. Tra React ở đâu
+
+[react.dev](https://react.dev/) có hai khu: **Learn** để học theo bài, **Reference** để tra từng hàm như `useState`, `useEffect`.
+
+### 0d. Dọn phần demo
+
+Dừng `pnpm dev` bằng `Ctrl+C`:
+
+```bash
+rm -r src/assets src/App.css public/icons.svg README.md
+```
+
+Thay toàn bộ `src/App.tsx`:
+
+<!-- file: src/App.tsx; mode: replace -->
+```tsx
+function App() {
+  return <h1>Solana Escrow</h1>;
+}
+
+export default App;
+```
+
+Trong `index.html`, đổi `<html lang="en">` thành `<html lang="vi">` và đổi dòng `<title>` thành:
+
+```html
+    <title>Solana Escrow</title>
+```
+
+```bash
+pnpm run build
+```
+
+Kết thúc bằng `✓ built in …`. Chạy lại `pnpm dev`, trang chỉ còn chữ **Solana Escrow**.
+
+### 0e. Tailwind CSS
+
+Theo trang [Installing Tailwind CSS with Vite](https://tailwindcss.com/docs/installation/using-vite). Docs viết `npm install`, với pnpm thì dùng `pnpm add`:
+
+```bash
+pnpm add tailwindcss @tailwindcss/vite
+```
+
+Thay toàn bộ `vite.config.ts`:
+
+<!-- file: vite.config.ts; mode: replace -->
+```ts
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+```
+
+Thay toàn bộ `src/index.css` bằng một dòng:
+
+<!-- file: src/index.css; mode: replace -->
+```css
+@import "tailwindcss";
+```
+
+Trong `src/App.tsx`, đổi dòng `return` thành:
+
+```tsx
+  return <h1 className="text-3xl font-bold underline">Solana Escrow</h1>;
+```
+
+`pnpm dev`: chữ to, đậm, có gạch chân. Xóa class `underline` rồi lưu, gạch chân mất ngay mà trang không tải lại.
 
 <a id="fe-1"></a>
-## Bước 1 — Kiểu dữ liệu chung
+## Bước 1 — Kết nối ví Phantom
 
-**Khái niệm:** [IDL contract](./lessons.md#91-idl-contract) · [UI states](./lessons.md#97-ui-states)
+**Khái niệm:** [trang web làm việc với ví thế nào](./lessons.md#92-kết-nối-ví)
 
-<!-- file: src/domain.ts; mode: create -->
-```ts
-export type Cluster = "localnet" | "devnet" | "mainnet-beta";
-export type Candidate = { id: number; name: string; votes: number };
-export type Poll = { id: string; title: string; startsAt: number; endsAt: number; candidates: Candidate[] };
-export type WalletPort = { connected: boolean; publicKey?: string };
-export type VotingClient = {
-  listPolls(): Promise<Poll[]>;
-  vote(input: { pollId: string; candidateId: number; voter: string }): Promise<string>;
-  confirm(signature: string): Promise<void>;
-};
-export type VotePhase = "idle" | "awaiting-signature" | "confirming" | "success" | "error";
-export type VoteState = { phase: VotePhase; signature?: string; message?: string };
-```
+### 1a. Cài thư viện
 
-`pnpm build` không lỗi. Giao diện chỉ làm việc với `VotingClient`; sau này mock và Anchor là hai bản cài đặt của cùng kiểu này.
-
-<a id="fe-2"></a>
-## Bước 2 — Controller vote và test
-
-**Khái niệm:** [send/confirm](./lessons.md#95-sendconfirm) · [UI states](./lessons.md#97-ui-states) · [failed transaction UX](./lessons.md#910-failed-transaction-ux) · [Explorer links](./lessons.md#98-explorer-links)
-
-### 2a. Chặn khi chưa kết nối ví
-
-<!-- file: src/controller.ts; mode: create -->
-```ts
-import type { Poll, VoteState, VotingClient, WalletPort } from "./domain";
-
-export async function voteAndRefresh(input: {
-  wallet: WalletPort; client: VotingClient; pollId: string; candidateId: number;
-  setState(state: VoteState): void; setPolls(polls: Poll[]): void;
-}): Promise<void> {
-  if (!input.wallet.connected || !input.wallet.publicKey) {
-    input.setState({ phase: "error", message: "Hãy kết nối wallet trước khi vote" });
-    return;
-  }
-}
-```
-
-`pnpm build` không lỗi.
-
-### 2b. Client giả cho test
-
-<!-- file: tests/controller.test.ts; mode: create -->
-```ts
-import { describe, expect, it, vi } from "vitest";
-import { voteAndRefresh } from "../src/controller";
-import type { VoteState, VotingClient, WalletPort } from "../src/domain";
-
-const client = (overrides: Partial<VotingClient> = {}): VotingClient => ({
-  listPolls: vi.fn().mockResolvedValue([]),
-  vote: vi.fn().mockResolvedValue("sig-1"),
-  confirm: vi.fn().mockResolvedValue(undefined),
-  ...overrides,
-});
-```
-
-`pnpm build` không lỗi (chưa có test nào để chạy).
-
-### 2c. Hàm `run` gom các state
-
-Thêm vào cuối `tests/controller.test.ts`:
-
-<!-- file: tests/controller.test.ts; mode: append -->
-```ts
-const connected: WalletPort = { connected: true, publicKey: "voter" };
-
-async function run(c: VotingClient, wallet: WalletPort = connected): Promise<VoteState[]> {
-  const states: VoteState[] = [];
-  await voteAndRefresh({
-    wallet,
-    client: c,
-    pollId: "1",
-    candidateId: 0,
-    setState: (s) => states.push(s),
-    setPolls: () => {},
-  });
-  return states;
-}
-```
-
-### 2d. Test ví chưa kết nối
-
-Thêm vào cuối file test:
-
-<!-- file: tests/controller.test.ts; mode: append -->
-```ts
-
-describe("voting frontend controller", () => {
-  it("reject wallet disconnected", async () => {
-    const c = client();
-    const states = await run(c, { connected: false });
-    expect(c.vote).not.toHaveBeenCalled();
-    expect(states.at(-1)?.phase).toBe("error");
-  });
-});
-```
+Theo trang [How to Connect a Wallet with React](https://solana.com/developers/cookbook/wallets/connect-wallet-react) của docs Solana:
 
 ```bash
-pnpm test
+pnpm add @solana/web3.js@1 @solana/wallet-adapter-base @solana/wallet-adapter-react @solana/wallet-adapter-react-ui
 ```
 
-Cần thấy `Tests  1 passed (1)`.
+Thêm phần để gọi program:
 
-### 2e. Test các phase của một lần vote (chưa qua)
+```bash
+pnpm add @anchor-lang/core @solana/spl-token buffer
+```
 
-Chèn **trước dòng `});` cuối file test**:
+- Phải ghi `@solana/web3.js@1`. Không ghi số thì ra bản mới hơn và code bên dưới không chạy. Docs khuyên app mới dùng Kit; khóa học vẫn dùng bản 1 vì thư viện TypeScript của Anchor (`@anchor-lang/core`) cần nó.
+- Các dòng `unmet peer` màu vàng bỏ qua được.
 
-<!-- file: tests/controller.test.ts; mode: insert-before-last-line -->
+### 1b. `Buffer` cho trình duyệt
+
+Thư viện Solana cần `Buffer`, thứ có trong Node mà trình duyệt không có. Tạo `src/polyfills.ts`:
+
+<!-- file: src/polyfills.ts; mode: create -->
 ```ts
-  it("đi qua awaiting-signature, confirming rồi success", async () => {
-    const states = await run(client());
-    expect(states.map((s) => s.phase)).toEqual(["awaiting-signature", "confirming", "success"]);
-    expect(states.at(-1)?.signature).toBe("sig-1");
-  });
+import { Buffer } from "buffer";
+
+Object.assign(globalThis, { Buffer });
 ```
 
-`pnpm test` ra `Tests  1 failed | 1 passed (2)` với `expected [] to deeply equal [ 'awaiting-signature', …(2) ]`: controller chưa làm gì khi ví đã kết nối.
+### 1c. Ba lớp provider
 
-### 2f. Ký, xác nhận rồi mới tải lại
-
-Trong `src/controller.ts`, chèn **sau dấu `}` đóng khối `if`**, trước `}` cuối hàm:
-
-<!-- file: src/controller.ts; mode: insert-before-last-line -->
-```ts
-  try {
-    input.setState({ phase: "awaiting-signature", message: "Đang chờ wallet ký" });
-    const signature = await input.client.vote({ pollId: input.pollId, candidateId: input.candidateId, voter: input.wallet.publicKey });
-    input.setState({ phase: "confirming", signature, message: "Đang xác nhận transaction" });
-    await input.client.confirm(signature);
-    input.setPolls(await input.client.listPolls());
-    input.setState({ phase: "success", signature, message: "Vote đã được xác nhận" });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Transaction thất bại";
-    input.setState({ phase: "error", message });
-  }
-```
-
-`pnpm test` ra `Tests  2 passed (2)`. `src/controller.ts` giờ giống `final`.
-
-### 2g. Test thứ tự vote → confirm → refetch
-
-Chèn trước dòng `});` cuối file test:
-
-<!-- file: tests/controller.test.ts; mode: insert-before-last-line -->
-```ts
-  it("confirm rồi mới refetch, refetch đúng một lần", async () => {
-    const calls: string[] = [];
-    const c = client({
-      vote: vi.fn(async () => {
-        calls.push("vote");
-        return "sig";
-      }),
-      confirm: vi.fn(async () => {
-        calls.push("confirm");
-      }),
-      listPolls: vi.fn(async () => {
-        calls.push("refetch");
-        return [];
-      }),
-    });
-    await run(c);
-    expect(calls).toEqual(["vote", "confirm", "refetch"]);
-  });
-```
-
-`pnpm test` ra `Tests  3 passed (3)`.
-
-### 2h. Test ký bị từ chối và xác nhận thất bại
-
-Chèn trước dòng `});` cuối file test:
-
-<!-- file: tests/controller.test.ts; mode: insert-before-last-line -->
-```ts
-  it("chữ ký bị từ chối: báo lỗi và không refetch", async () => {
-    const c = client({ vote: vi.fn().mockRejectedValue(new Error("User rejected")) });
-    const states = await run(c);
-    expect(states.at(-1)).toMatchObject({ phase: "error", message: "User rejected" });
-    expect(c.listPolls).not.toHaveBeenCalled();
-  });
-  it("confirmation thất bại: báo lỗi và không refetch", async () => {
-    const c = client({ confirm: vi.fn().mockRejectedValue(new Error("Transaction lỗi")) });
-    const states = await run(c);
-    expect(states.at(-1)).toMatchObject({ phase: "error", message: "Transaction lỗi" });
-    expect(c.listPolls).not.toHaveBeenCalled();
-  });
-```
-
-`pnpm test` ra `Tests  5 passed (5)`.
-
-### 2i. Link Explorer theo cluster
-
-<!-- file: src/explorer.ts; mode: create -->
-```ts
-import type { Cluster } from "./domain";
-export function explorerTransactionUrl(signature: string, cluster: Cluster): string {
-  if (!signature) throw new Error("signature không được rỗng");
-  const base = `https://explorer.solana.com/tx/${encodeURIComponent(signature)}`;
-  return cluster === "mainnet-beta" ? base : `${base}?cluster=${cluster === "localnet" ? "custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899" : "devnet"}`;
-}
-```
-
-Trong `tests/controller.test.ts`, chèn sau dòng `import { voteAndRefresh } from "../src/controller";`:
-
-```ts
-import { explorerTransactionUrl } from "../src/explorer";
-```
-
-Rồi chèn trước dòng `});` cuối file:
-
-<!-- file: tests/controller.test.ts; mode: insert-before-last-line -->
-```ts
-  it("tạo Explorer URL theo cluster", () => {
-    expect(explorerTransactionUrl("sig", "devnet")).toContain("cluster=devnet");
-    expect(explorerTransactionUrl("sig", "localnet")).toContain("customUrl=http%3A%2F%2F127.0.0.1%3A8899");
-    expect(explorerTransactionUrl("sig", "mainnet-beta")).not.toContain("cluster=");
-  });
-```
-
-`pnpm test` ra `Tests  6 passed (6)`. `tests/controller.test.ts` giờ giống `final`.
-
-<a id="fe-3"></a>
-## Bước 3 — Mock client và giao diện
-
-**Khái niệm:** [UI states](./lessons.md#97-ui-states) · [freshness](./lessons.md#99-freshness)
-
-### 3a. Mock client đọc poll
-
-<!-- file: src/mock-client.ts; mode: create -->
-```ts
-import type { Poll, VotingClient } from "./domain";
-
-export class MockVotingClient {
-  #polls: Poll[] = [
-    {
-      id: "1",
-      title: "Workshop tiếp theo?",
-      startsAt: 0,
-      endsAt: 4_102_444_800,
-      candidates: [
-        { id: 0, name: "Security", votes: 2 },
-        { id: 1, name: "DeFi", votes: 1 },
-      ],
-    },
-  ];
-  async listPolls(): Promise<Poll[]> {
-    return structuredClone(this.#polls);
-  }
-}
-```
-
-`pnpm build` không lỗi.
-
-### 3b. Mock client vote
-
-Đổi dòng `export class MockVotingClient {` thành:
-
-```ts
-export class MockVotingClient implements VotingClient {
-```
-
-Rồi chèn trước dấu `}` cuối file:
-
-<!-- file: src/mock-client.ts; mode: insert-before-last-line -->
-```ts
-  async vote({ pollId, candidateId }: { pollId: string; candidateId: number; voter: string }): Promise<string> {
-    const poll = this.#polls.find((item) => item.id === pollId);
-    const candidate = poll?.candidates.find((item) => item.id === candidateId);
-    if (!candidate) throw new Error("Poll hoặc candidate không tồn tại");
-    candidate.votes += 1;
-    return `mock-${pollId}-${candidateId}`;
-  }
-  async confirm(): Promise<void> {}
-```
-
-`pnpm build` không lỗi. `src/mock-client.ts` giờ giống `final`.
-
-### 3c. Khung `App`
-
-<!-- file: src/App.tsx; mode: create -->
-```tsx
-import { useEffect, useState } from "react";
-import type { Cluster, Poll, VoteState, VotingClient, WalletPort } from "./domain";
-
-export function App({
-  client,
-  wallet,
-  cluster = "devnet",
-}: {
-  client: VotingClient;
-  wallet: WalletPort;
-  cluster?: Cluster;
-}) {
-  return (
-    <main>
-      <header>
-        <h1>Voting App</h1>
-        <span>{wallet.connected ? wallet.publicKey : "Wallet chưa kết nối"}</span>
-      </header>
-    </main>
-  );
-}
-```
-
-**Thay toàn bộ `src/main.tsx`:**
+Thay toàn bộ `src/main.tsx`. Dòng `import "./polyfills.ts"` phải đứng đầu; thiếu nó thì trang trắng và console báo `Buffer is not defined`.
 
 <!-- file: src/main.tsx; mode: replace -->
 ```tsx
-import { createRoot } from "react-dom/client";
-import { App } from "./App";
-import { MockVotingClient } from "./mock-client";
-
-const mockClient = new MockVotingClient();
-
-createRoot(document.getElementById("root")!).render(<App client={mockClient} wallet={{ connected: false }} />);
-```
-
-`pnpm dev`: trang có tiêu đề **Voting App** và chữ **Wallet chưa kết nối**.
-
-### 3d. CSS, phần 1
-
-<!-- file: src/styles.css; mode: create -->
-```css
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #ffffff;
-  background: #000000;
-}
-body {
-  margin: 0;
-}
-#root {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-h1, h2 {
-  font-weight: 500;
-  letter-spacing: -0.04em;
-}
-```
-
-Trong `src/main.tsx`, chèn sau dòng `import { MockVotingClient } from "./mock-client";`:
-
-```tsx
-import "./styles.css";
-```
-
-Trang chuyển nền đen, nội dung ở giữa trang, tiêu đề và trạng thái ví nằm hai đầu một hàng.
-
-### 3e. CSS, phần 2
-
-Thêm vào cuối `src/styles.css`:
-
-<!-- file: src/styles.css; mode: append -->
-```css
-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(236, 228, 253, 0.12);
-  border-radius: 16px;
-  padding: 1.5rem;
-  margin: 1rem 0;
-}
-button {
-  margin: 0.25rem;
-  padding: 0.65rem 1.25rem;
-  border-radius: 999px;
-  border: 1px solid rgba(236, 228, 253, 0.2);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.5;
-}
-[role="alert"] {
-  color: #ff5c7a;
-}
-a {
-  color: #14f195;
-}
-```
-
-`src/styles.css` có đủ kiểu cho trang; bước 4d thêm kiểu cho nút ví.
-
-### 3f. Tải poll và màn hình đang tải
-
-Trong `src/App.tsx`, chèn ngay sau dòng `}) {` (trước `return (`):
-
-<!-- file: src/App.tsx; mode: insert -->
-```tsx
-  const [polls, setPolls] = useState<Poll[]>([]);
-  const [loading, setLoading] = useState(true);
-  const load = async () => {
-    setLoading(true);
-    try {
-      setPolls(await client.listPolls());
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    void load();
-  }, [client]);
-  if (loading)
-    return (
-      <main>
-        <p>Đang tải polls…</p>
-      </main>
-    );
-```
-
-`pnpm build` không lỗi; trang vẫn như cũ (mock trả dữ liệu ngay).
-
-### 3g. Danh sách poll và candidate
-
-Trong `src/App.tsx`, chèn sau dòng `</header>`:
-
-<!-- file: src/App.tsx; mode: insert -->
-```tsx
-      {polls.length === 0 ? (
-        <p>Chưa có poll.</p>
-      ) : (
-        polls.map((poll) => (
-          <section key={poll.id}>
-            <h2>{poll.title}</h2>
-            {poll.candidates.map((candidate) => (
-              <button key={candidate.id}>
-                {candidate.name}: {candidate.votes}
-              </button>
-            ))}
-          </section>
-        ))
-      )}
-```
-
-Trang hiện poll **Workshop tiếp theo?** với hai nút `Security: 2` và `DeFi: 1`.
-
-### 3h. Lỗi khi tải và nút thử lại
-
-Trong `src/App.tsx`:
-
-1. Chèn sau dòng `const [loading, setLoading] = useState(true);`:
-
-   ```tsx
-     const [loadError, setLoadError] = useState<string>();
-   ```
-
-2. Chèn sau dòng `setLoading(true);` trong `load`:
-
-   ```tsx
-       setLoadError(undefined);
-   ```
-
-3. Chèn sau dòng `setPolls(await client.listPolls());`:
-
-   ```tsx
-       } catch (e) {
-         setLoadError(e instanceof Error ? e.message : "Không tải được polls");
-   ```
-
-4. Chèn sau khối `if (loading) return (…);`, trước `return (` chính:
-
-   ```tsx
-     if (loadError)
-       return (
-         <main>
-           <p role="alert">{loadError}</p>
-           <button onClick={() => void load()}>Thử lại</button>
-         </main>
-       );
-   ```
-
-`pnpm build` không lỗi.
-
-### 3i. Nút vote gọi controller
-
-Trong `src/App.tsx`:
-
-1. Chèn sau dòng `import type { … } from "./domain";`:
-
-   ```tsx
-   import { voteAndRefresh } from "./controller";
-   import { explorerTransactionUrl } from "./explorer";
-   ```
-
-2. Chèn sau dòng `const [loadError, setLoadError] = useState<string>();`:
-
-   ```tsx
-     const [voteState, setVoteState] = useState<VoteState>({ phase: "idle" });
-   ```
-
-3. Thay dòng `<button key={candidate.id}>` bằng:
-
-   ```tsx
-                 <button
-                   key={candidate.id}
-                   disabled={voteState.phase === "awaiting-signature" || voteState.phase === "confirming"}
-                   onClick={() =>
-                     void voteAndRefresh({
-                       wallet,
-                       client,
-                       pollId: poll.id,
-                       candidateId: candidate.id,
-                       setState: setVoteState,
-                       setPolls,
-                     })
-                   }
-                 >
-   ```
-
-`pnpm build` không lỗi.
-
-### 3j. Thông báo và link Explorer
-
-Trong `src/App.tsx`, chèn ngay trước dòng `</main>` cuối cùng:
-
-<!-- file: src/App.tsx; mode: insert -->
-```tsx
-      {voteState.message && <p role={voteState.phase === "error" ? "alert" : "status"}>{voteState.message}</p>}
-      {voteState.signature && <a href={explorerTransactionUrl(voteState.signature, cluster)}>Xem transaction</a>}
-```
-
-`src/App.tsx` giờ giống `final`. Bấm `Security: 2`: hiện **Hãy kết nối wallet trước khi vote**, số phiếu giữ nguyên.
-
-### 3k. Thử với ví giả đã kết nối
-
-Trong `src/main.tsx`, đổi `wallet={{ connected: false }}` thành:
-
-```tsx
-wallet={{ connected: true, publicKey: "mock-voter" }}
-```
-
-Bấm `Security: 2`: thành `Security: 3`, hiện **Vote đã được xác nhận** và link **Xem transaction** (`https://explorer.solana.com/tx/mock-1-0?cluster=devnet`, không mở vì là chữ ký giả). Bước 4 thay ví giả bằng ví thật.
-
-<a id="fe-4"></a>
-## Bước 4 — Kết nối ví
-
-**Khái niệm:** [wallet connection](./lessons.md#93-wallet-connection)
-
-### 4a. Cài Wallet Adapter, Anchor và web3.js
-
-Thêm khối `pnpm` vào `package.json`, ngay sau `devDependencies` (nhớ dấu `,` sau `}` của `devDependencies`):
-
-```json
-  "pnpm": {
-    "overrides": {
-      "@solana/wallet-adapter-base-ui": "0.1.6"
-    }
-  }
-```
-
-`@solana/wallet-adapter-react-ui@0.9.39` kéo theo `@solana/wallet-adapter-base-ui`. Bản mới 0.1.7 lại kéo `@solana/wallet-adapter-react@0.15.40`, thành hai bản React context: nút ví không thấy `WalletProvider` và console báo `You have tried to read "publicKey" on a WalletContext without providing one`. Ghim 0.1.6 để chỉ còn một bản 0.15.39.
-
-```bash
-pnpm add -E @anchor-lang/core@1.2.1 @solana/web3.js@1.98.4 @solana/wallet-adapter-react@0.15.39 @solana/wallet-adapter-react-ui@0.9.39
-pnpm why @solana/wallet-adapter-react
-```
-
-`pnpm add` có in vài cảnh báo `unmet peer` (ví dụ `bs58@^6.0.0: found 4.0.1`); app vẫn build và chạy. `pnpm why` chỉ được có `@solana/wallet-adapter-react 0.15.39`.
-
-### 4b. Kiểu cho biến môi trường Vite
-
-<!-- file: src/vite-env.d.ts; mode: create -->
-```ts
-/// <reference types="vite/client" />
-
-interface ImportMetaEnv {
-  readonly VITE_RPC_URL?: string;
-  readonly VITE_USE_MOCK?: string;
-}
-```
-
-### 4c. Bọc app trong các provider
-
-**Thay toàn bộ `src/main.tsx`:**
-
-<!-- file: src/main.tsx; mode: replace -->
-```tsx
+import "./polyfills.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
+import { clusterApiUrl } from "@solana/web3.js";
 import "@solana/wallet-adapter-react-ui/styles.css";
-import { App } from "./App";
-import { MockVotingClient } from "./mock-client";
-import "./styles.css";
-
-const endpoint = import.meta.env.VITE_RPC_URL ?? "https://api.devnet.solana.com";
-const mockClient = new MockVotingClient();
+import "./index.css";
+import App from "./App.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ConnectionProvider endpoint={endpoint}>
-      {/* wallets={[]}: Wallet Standard tự phát hiện Phantom, Solflare, Backpack... */}
+    <ConnectionProvider endpoint={clusterApiUrl("devnet")}>
       <WalletProvider wallets={[]} autoConnect>
         <WalletModalProvider>
-          <App client={mockClient} wallet={{ connected: true, publicKey: "mock-voter" }} />
+          <App />
         </WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
@@ -712,327 +170,615 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-`pnpm build` không lỗi; trang như bước 3k.
+`ConnectionProvider` giữ kết nối tới Devnet, `WalletProvider` giữ ví, `WalletModalProvider` là bảng chọn ví. `wallets` để trống vì Phantom tự khai báo với trang qua Wallet Standard. Docs viết cho Next.js nên tách provider ra file riêng; với Vite đặt thẳng trong `main.tsx`.
 
-### 4d. Nút ví và ví thật
+### 1d. Giao diện và nút ví
 
-Trong `src/main.tsx`:
+Thay toàn bộ `index.html`:
 
-1. Đổi hai dòng import của Wallet Adapter thành:
+<!-- file: index.html; mode: replace -->
+```html
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solana Escrow</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
 
-   ```tsx
-   import { ConnectionProvider, WalletProvider, useWallet } from "@solana/wallet-adapter-react";
-   import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-   ```
+Thay toàn bộ `src/index.css`. File này chỉ có màu và kiểu dáng, chép cho nhanh:
 
-2. Chèn sau dòng `const mockClient = new MockVotingClient();`:
-
-   ```tsx
-
-   function WalletApp() {
-     const wallet = useWallet();
-
-     return (
-       <>
-         <WalletMultiButton />
-         <App client={mockClient} wallet={{ connected: wallet.connected, publicKey: wallet.publicKey?.toBase58() }} />
-       </>
-     );
-   }
-   ```
-
-3. Thay dòng `<App client={mockClient} wallet={{ connected: true, publicKey: "mock-voter" }} />` trong `render` bằng `<WalletApp />`.
-
-4. Thêm vào cuối `src/styles.css` để nút ví cùng màu tím Solana và cùng dáng pill với các nút khác:
-
-<!-- file: src/styles.css; mode: append -->
+<!-- file: src/index.css; mode: replace -->
 ```css
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-line: rgb(236 228 253 / 0.12);
+  --color-dim: #ababba;
+  --color-panel: rgb(6 4 12 / 0.55);
+  --color-sol-purple: #9945ff;
+  --color-sol-green: #14f195;
+  --color-danger: #ff5c7a;
+}
+
+body {
+  min-height: 100vh;
+  color: #ffffff;
+  background: radial-gradient(ellipse 70% 40% at 50% 0%, rgb(153 69 255 / 0.16), transparent 70%) #000000;
+}
+
+@layer components {
+  .card {
+    @apply mb-6 overflow-hidden rounded-2xl border border-line bg-panel;
+  }
+  .tag {
+    @apply block font-mono text-xs font-medium tracking-wider text-white/65 uppercase;
+  }
+  .stat {
+    @apply mt-2 block text-4xl font-light tracking-tight;
+  }
+  .input {
+    @apply mt-1.5 w-full rounded-xl border border-line bg-white/5 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-sol-purple;
+  }
+  .pill {
+    @apply shrink-0 rounded-full border border-white/20 px-3.5 py-1.5 text-sm disabled:opacity-45;
+  }
+  .pill-white {
+    @apply border-white bg-white font-medium text-black;
+  }
+  .pill-green {
+    @apply border-sol-green/50 bg-sol-green/10 text-sol-green;
+  }
+  .pill-purple {
+    @apply border-sol-purple/60 bg-sol-purple/15 text-white;
+  }
+}
+
 .wallet-adapter-button-trigger {
-  background: #9945ff;
+  height: 2.5rem;
   border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.wallet-adapter-button-trigger:not([disabled]):hover {
+  background: #e6e6ee;
 }
 ```
 
-`src/styles.css` giờ giống `final`.
+Thay toàn bộ `src/App.tsx`:
 
-`pnpm dev`: góc trên có nút **Select Wallet** màu tím. Bấm, chọn Phantom, duyệt kết nối: nút đổi thành địa chỉ ví rút gọn, header hiện địa chỉ đầy đủ. Vote ở mock mode giờ dùng public key của Phantom, không cần ký.
+<!-- file: src/App.tsx; mode: replace -->
+```tsx
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 
-<a id="fe-5"></a>
-## Bước 5 — IDL và đọc account từ Devnet
-
-**Khái niệm:** [IDL contract](./lessons.md#91-idl-contract) · [TypeScript client](./lessons.md#92-typescript-client) · [read account data](./lessons.md#96-read-account-data)
-
-### 5a. Khung Anchor client
-
-<!-- file: src/anchor-client.ts; mode: create -->
-```ts
-import { BN, type Program } from "@anchor-lang/core";
-import { PublicKey, SystemProgram, SYSVAR_CLOCK_PUBKEY, type Connection } from "@solana/web3.js";
-import type { Poll, VotingClient } from "./domain";
-
-export function createAnchorVotingClient(program: Program<any>, connection: Connection): VotingClient {
-  const accounts = program.account as any;
-
-  return {
-    async listPolls(): Promise<Poll[]> {
-      return [];
-    },
-
-    async vote() {
-      throw new Error("Chưa viết vote");
-    },
-
-    async confirm() {
-      throw new Error("Chưa viết confirm");
-    },
-  };
+function App() {
+  return (
+    <div className="mx-auto max-w-4xl px-6 pb-20">
+      <nav className="flex items-center gap-3 border-b border-line py-5">
+        <span className="mr-auto font-medium">Solana Escrow</span>
+        <span className="pill pill-green">devnet</span>
+        <WalletMultiButton />
+      </nav>
+      <header className="pt-14 pb-8">
+        <span className="tag">Escrow program · devnet</span>
+        <h1 className="my-3 text-6xl font-medium tracking-tighter">
+          Đổi token{" "}
+          <span className="bg-linear-to-r from-sol-purple to-sol-green bg-clip-text text-transparent">
+            không cần tin nhau
+          </span>
+        </h1>
+        <p className="text-dim">
+          Token A nằm trong vault của program cho tới khi có người trả đủ token B, hoặc maker lấy lại.
+        </p>
+      </header>
+    </div>
+  );
 }
+
+export default App;
 ```
 
-Hai `throw` là chỗ tạm, bước 6 thay bằng code thật. `pnpm build` không lỗi.
-
-### 5b. Đọc mọi Poll
-
-Thay thân `listPolls` (dòng `return [];`) bằng:
-
-<!-- file: src/anchor-client.ts; mode: replace-body listPolls -->
-```ts
-      const pollRows = await accounts.poll.all();
-      return pollRows.map((row: any) => {
-        const pollKey = row.publicKey as PublicKey;
-        return {
-          id: pollKey.toBase58(),
-          title: row.account.title as string,
-          startsAt: Number(row.account.startTime.toString()),
-          endsAt: Number(row.account.endTime.toString()),
-          candidates: [],
-        };
-      });
+```bash
+pnpm dev
 ```
 
-### 5c. Ghép Candidate vào Poll
+Trang nền đen, tiêu đề chuyển màu, nút **Select Wallet** ở góc phải. Bấm nút, chọn Phantom, duyệt kết nối: nút đổi thành địa chỉ ví rút gọn. Trang chỉ biết địa chỉ này; private key vẫn nằm trong Phantom.
 
-1. Đổi dòng `const pollRows = await accounts.poll.all();` thành:
+<a id="fe-2"></a>
+## Bước 2 — Đưa Escrow lên Devnet và đọc offer
 
-   ```ts
-         const [pollRows, candidateRows] = await Promise.all([accounts.poll.all(), accounts.candidate.all()]);
-   ```
+**Khái niệm:** [từ IDL tới `Program`](./lessons.md#93-idl-và-đọc-offer)
 
-2. Chèn sau dòng `const pollKey = row.publicKey as PublicKey;`:
+### 2a. Deploy Escrow
 
-   ```ts
-           const candidates = candidateRows
-             .filter((item: any) => item.account.poll.equals(pollKey))
-             .map((item: any) => ({
-               id: item.account.candidateId as number,
-               name: item.account.name as string,
-               votes: Number(item.account.votes.toString()),
-             }));
-   ```
+Mở terminal thứ 2, trong thư mục `escrow` của Module 8:
 
-3. Đổi dòng `candidates: [],` thành `candidates,`.
-
-`pnpm build` không lỗi.
-
-### 5d. Ghi chú cho người đọc sau
-
-Chèn ngay trên dòng `export function createAnchorVotingClient`:
-
-<!-- file: src/anchor-client.ts; mode: insert -->
-```ts
-/**
- * Adapter Devnet cho Voting App Module 6.
- *
- * `program` là Anchor Program tạo từ IDL (`src/idl/voting.json`) với provider có wallet.
- * Dùng `Program<any>` để file build được trước khi IDL được copy vào frontend.
- *
- * `Poll.id` ở adapter này là ĐỊA CHỈ Poll account (base58), vì Poll PDA gồm cả authority:
- * hai authority khác nhau có thể dùng cùng `poll_id`.
- */
+```bash
+anchor build
+anchor program deploy --provider.cluster devnet --provider.wallet ~/.config/solana/bootcamp-devnet.json
 ```
 
-### 5e. Chọn mock hay Anchor theo IDL
+Lệnh cuối in `Program ID: …`. `escrow` ở đây dùng Program ID có sẵn từ Module 8; deploy lại vẫn giữ địa chỉ đó.
 
-Trong `src/main.tsx`:
+### 2b. Hai token để thử
 
-1. Sửa và thêm import cho đủ các dòng sau (giữ nguyên các import khác):
+Tạo 2 mint, đều 6 decimals:
 
-   ```tsx
-   import { StrictMode, useMemo } from "react";
-   import { createRoot } from "react-dom/client";
-   import { AnchorProvider, Program, type Idl } from "@anchor-lang/core";
-   import { ConnectionProvider, WalletProvider, useAnchorWallet, useConnection, useWallet } from "@solana/wallet-adapter-react";
-   ```
-
-   và sau dòng `import { App } from "./App";`:
-
-   ```tsx
-   import { createAnchorVotingClient } from "./anchor-client";
-   import type { Cluster, VotingClient } from "./domain";
-   ```
-
-2. Chèn sau dòng `const endpoint = …;`:
-
-   ```tsx
-   const cluster: Cluster = endpoint.includes("127.0.0.1") || endpoint.includes("localhost") ? "localnet" : "devnet";
-
-   // Copy `target/idl/voting.json` từ Module 6 vào `src/idl/voting.json` để bật Anchor mode.
-   // Chưa có file thì glob trả object rỗng và app chạy mock mode.
-   const idlModules = import.meta.glob<Idl>("./idl/voting.json", { eager: true, import: "default" });
-   const idl = Object.values(idlModules)[0];
-   const useMock = import.meta.env.VITE_USE_MOCK === "true" || !idl;
-   ```
-
-`pnpm build` không lỗi.
-
-### 5f. Tạo client theo chế độ
-
-Trong `WalletApp`, chèn sau dòng `const wallet = useWallet();`:
-
-<!-- file: src/main.tsx; mode: insert -->
-```tsx
-  const anchorWallet = useAnchorWallet();
-  const { connection } = useConnection();
-
-  const client: VotingClient | undefined = useMemo(() => {
-    if (useMock) return mockClient;
-    if (!anchorWallet) return undefined;
-    const provider = new AnchorProvider(connection, anchorWallet, { commitment: "confirmed" });
-    return createAnchorVotingClient(new Program(idl!, provider), connection);
-  }, [anchorWallet, connection]);
+```bash
+spl-token create-token --decimals 6
+spl-token create-token --decimals 6
 ```
 
-(Giữ dòng trống có sẵn sau đoạn này, trước `return (`.) `pnpm build` không lỗi.
+Điền 2 địa chỉ mint vừa in và 2 địa chỉ account trong Phantom:
 
-### 5g. Hiện chế độ và dùng client
+```bash
+MINT_A=ĐỊA_CHỈ_MINT_1
+MINT_B=ĐỊA_CHỈ_MINT_2
+MAKER=ĐỊA_CHỈ_PHANTOM_1
+TAKER=ĐỊA_CHỈ_PHANTOM_2
+PAYER=~/.config/solana/bootcamp-devnet.json
 
-Trong `WalletApp`, thay dòng `<App client={mockClient} … />` bằng:
-
-<!-- file: src/main.tsx; mode: replace-line -->
-```tsx
-      <p>{useMock ? "Mock mode: chưa có src/idl/voting.json" : `Anchor mode: ${cluster} (${endpoint})`}</p>
-      {client ? (
-        <App client={client} wallet={{ connected: wallet.connected, publicKey: wallet.publicKey?.toBase58() }} cluster={cluster} />
-      ) : (
-        <main>
-          <p>Kết nối wallet để đọc và vote trên program Module 6.</p>
-        </main>
-      )}
+spl-token create-account $MINT_A --owner $MAKER --fee-payer $PAYER
+spl-token mint $MINT_A 1000 --recipient-owner $MAKER
+spl-token create-account $MINT_B --owner $TAKER --fee-payer $PAYER
+spl-token mint $MINT_B 10 --recipient-owner $TAKER
+solana transfer $TAKER 0.1 --allow-unfunded-recipient
 ```
 
-`src/main.tsx` giờ giống `final`. `pnpm dev`: dưới nút ví hiện **Mock mode: chưa có src/idl/voting.json**.
+Account 1 (maker) có 1000 token A. Account 2 (taker) có 10 token B và 0,1 SOL để trả phí. Giữ terminal này mở vì bước 5c dùng lại các biến.
 
-### 5h. Đưa IDL vào và đọc Devnet
+### 2c. Chép IDL và tạo `Program`
 
-Dừng `pnpm dev`, rồi:
+Theo trang [TypeScript client](https://www.anchor-lang.com/docs/clients/typescript) của Anchor. Về terminal của `escrow-frontend`:
 
 ```bash
 mkdir -p src/idl
-cp ../voting/target/idl/voting.json src/idl/voting.json
-VITE_RPC_URL=https://api.devnet.solana.com pnpm dev
+cp ../escrow/target/idl/escrow.json ../escrow/target/types/escrow.ts src/idl/
 ```
 
-Trang hiện **Anchor mode: devnet (https://api.devnet.solana.com)** và **Kết nối wallet để đọc và vote trên program Module 6.** Kết nối Phantom: danh sách poll của program trên Devnet hiện ra (các poll `Solana Bootcamp`, `Poll khác` do bộ test Module 6 tạo). Bấm vote lúc này hiện **Chưa viết vote**.
+Tạo `src/Offers.tsx`:
 
-`src/idl/voting.json` chứa Program ID của riêng bạn; nếu đưa project lên Git thì bỏ file này ra (repo khóa học có dòng `.gitignore` cho nó).
+<!-- file: src/Offers.tsx; mode: create -->
+```tsx
+import { AnchorProvider, Program } from "@anchor-lang/core";
+import { useConnection } from "@solana/wallet-adapter-react";
+import type { AnchorWallet } from "@solana/wallet-adapter-react";
+import idl from "./idl/escrow.json";
+import type { Escrow } from "./idl/escrow.ts";
 
-<a id="fe-6"></a>
-## Bước 6 — Gửi vote lên Devnet
+export function Offers({ wallet }: { wallet: AnchorWallet }) {
+  const { connection } = useConnection();
+  const provider = new AnchorProvider(connection, wallet, { commitment: "confirmed" });
+  const program = new Program<Escrow>(idl as Escrow, provider);
 
-**Khái niệm:** [build transaction](./lessons.md#94-build-transaction) · [send/confirm](./lessons.md#95-sendconfirm) · [failed transaction UX](./lessons.md#910-failed-transaction-ux)
-
-### 6a. Tính địa chỉ Candidate và VoteReceipt
-
-1. Chèn sau dòng `import type { Poll, VotingClient } from "./domain";`:
-
-   ```ts
-
-   const bytes = (value: string) => new TextEncoder().encode(value);
-   const u16le = (value: number) => Uint8Array.from(new BN(value).toArray("le", 2));
-   ```
-
-2. Thay cả khối `async vote() { throw new Error("Chưa viết vote"); },` bằng:
-
-   ```ts
-       async vote({ pollId, candidateId, voter }) {
-         const poll = new PublicKey(pollId);
-         const voterKey = new PublicKey(voter);
-         // Đọc poll_id (u64) từ chain thay vì tin client truyền.
-         const state = await accounts.poll.fetch(poll);
-         const [candidate] = PublicKey.findProgramAddressSync(
-           [bytes("candidate"), poll.toBytes(), u16le(candidateId)],
-           program.programId,
-         );
-         const [voteReceipt] = PublicKey.findProgramAddressSync(
-           [bytes("vote"), poll.toBytes(), voterKey.toBytes()],
-           program.programId,
-         );
-         throw new Error("Chưa gửi transaction");
-       },
-   ```
-
-`pnpm build` không lỗi. Dòng `throw` là chỗ tạm, bước 6b xóa.
-
-### 6b. Gửi instruction `vote`
-
-Thay dòng `throw new Error("Chưa gửi transaction");` bằng:
-
-<!-- file: src/anchor-client.ts; mode: replace-line -->
-```ts
-      return program.methods
-        .vote(state.pollId as BN, candidateId)
-        .accountsPartial({
-          poll,
-          candidate,
-          voteReceipt,
-          voter: voterKey,
-          clock: SYSVAR_CLOCK_PUBKEY,
-          systemProgram: SystemProgram.programId,
-        })
-        .rpc();
+  return <p className="mt-8 break-all">Program: {program.programId.toBase58()}</p>;
+}
 ```
 
-### 6c. Chờ xác nhận
+Mỗi lần build lại hoặc đổi Program ID của Escrow thì chép lại 2 file này.
 
-Thay cả khối `async confirm() { throw new Error("Chưa viết confirm"); },` bằng:
+### 2d. Gắn `Offers` vào trang
 
-<!-- file: src/anchor-client.ts; mode: replace-block confirm -->
-```ts
-    async confirm(signature) {
-      const latest = await connection.getLatestBlockhash("confirmed");
-      const result = await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-      if (result.value.err) throw new Error(`Transaction lỗi: ${JSON.stringify(result.value.err)}`);
-    },
+Thay toàn bộ `src/App.tsx` (thêm 2 import, dòng `const wallet` và khối `{wallet ? … : …}`):
+
+<!-- file: src/App.tsx; mode: replace -->
+```tsx
+import { useAnchorWallet } from "@solana/wallet-adapter-react";
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { Offers } from "./Offers.tsx";
+
+function App() {
+  const wallet = useAnchorWallet();
+
+  return (
+    <div className="mx-auto max-w-4xl px-6 pb-20">
+      <nav className="flex items-center gap-3 border-b border-line py-5">
+        <span className="mr-auto font-medium">Solana Escrow</span>
+        <span className="pill pill-green">devnet</span>
+        <WalletMultiButton />
+      </nav>
+      <header className="pt-14 pb-8">
+        <span className="tag">Escrow program · devnet</span>
+        <h1 className="my-3 text-6xl font-medium tracking-tighter">
+          Đổi token{" "}
+          <span className="bg-linear-to-r from-sol-purple to-sol-green bg-clip-text text-transparent">
+            không cần tin nhau
+          </span>
+        </h1>
+        <p className="text-dim">
+          Token A nằm trong vault của program cho tới khi có người trả đủ token B, hoặc maker lấy lại.
+        </p>
+      </header>
+      {wallet ? (
+        <Offers key={wallet.publicKey.toBase58()} wallet={wallet} />
+      ) : (
+        <p className="card p-6">Kết nối ví để bắt đầu</p>
+      )}
+    </div>
+  );
+}
+
+export default App;
 ```
 
-`src/anchor-client.ts` giờ giống `final`.
+Chưa nối ví thì hiện **Kết nối ví để bắt đầu**. Nối xong hiện `Program:` và đúng Program ID vừa deploy. `key` là địa chỉ ví, nên đổi ví thì phần này dựng lại từ đầu.
+
+### 2e. Đọc danh sách offer
+
+Trong `src/Offers.tsx`, thay dòng import đầu tiên bằng 3 dòng:
+
+```tsx
+import { useEffect, useState } from "react";
+import { AnchorProvider, Program } from "@anchor-lang/core";
+import type { IdlAccounts, ProgramAccount } from "@anchor-lang/core";
+```
+
+Thêm ngay dưới các dòng import:
+
+```tsx
+type Offer = ProgramAccount<IdlAccounts<Escrow>["escrow"]>;
+
+// Cả 2 mint của bài đều có 6 decimals
+const UNIT = 1_000_000;
+
+function short(key: { toBase58(): string }) {
+  const text = key.toBase58();
+  return `${text.slice(0, 4)}…${text.slice(-4)}`;
+}
+```
+
+Xóa dòng `return <p …>` và gõ vào chỗ đó:
+
+```tsx
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const mine = offers.filter((offer) => offer.account.maker.equals(wallet.publicKey));
+
+  async function load() {
+    setOffers(await program.account.escrow.all());
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return (
+    <>
+      <div className="card grid grid-cols-3 divide-x divide-line">
+        <div className="px-6 py-5">
+          <span className="tag">Offer đang mở</span>
+          <strong className="stat">{offers.length}</strong>
+        </div>
+        <div className="px-6 py-5">
+          <span className="tag">Của bạn</span>
+          <strong className="stat">{mine.length}</strong>
+        </div>
+        <div className="px-6 py-5">
+          <span className="tag">Ví</span>
+          <code className="mt-4 block text-dim">{short(wallet.publicKey)}</code>
+        </div>
+      </div>
+      {offers.length === 0 && <p className="card p-6 text-dim">Chưa có offer nào đang mở.</p>}
+      {offers.map((offer) => (
+        <section key={offer.publicKey.toBase58()} className="card">
+          <div className="flex items-center gap-6 p-6">
+            <div>
+              <span className="tag">Maker gửi · {short(offer.account.mintA)}</span>
+              <strong className="stat">{offer.account.offeredAmount.toNumber() / UNIT}</strong>
+            </div>
+            <span className="text-2xl text-sol-purple">→</span>
+            <div>
+              <span className="tag">Maker nhận · {short(offer.account.mintB)}</span>
+              <strong className="stat">{offer.account.wantedAmount.toNumber() / UNIT}</strong>
+            </div>
+          </div>
+          <div className="flex items-center justify-between border-t border-line px-6 py-4">
+            <code className="text-sm text-dim">maker {short(offer.account.maker)}</code>
+          </div>
+        </section>
+      ))}
+    </>
+  );
+```
+
+Trang hiện 3 ô **Offer đang mở**, **Của bạn**, **Ví** và khung **Chưa có offer nào đang mở.** Số trên chain là đơn vị nhỏ nhất nên phải chia cho `UNIT`. Hằng số này chỉ đúng khi cả 2 mint có 6 decimals.
+
+<a id="fe-3"></a>
+## Bước 3 — Tạo offer
+
+**Khái niệm:** [vòng đời của một giao dịch](./lessons.md#94-gửi-giao-dịch)
+
+### 3a. Thêm import
+
+Trong `src/Offers.tsx`, thêm `BN` vào import của Anchor:
+
+```tsx
+import { AnchorProvider, BN, Program } from "@anchor-lang/core";
+```
+
+Thêm 2 import:
+
+```tsx
+import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { PublicKey } from "@solana/web3.js";
+```
+
+### 3b. Hàm `make`
+
+Thêm ngay trước `return (` cuối component:
+
+```tsx
+  function make(form: FormData) {
+    const mintA = new PublicKey(String(form.get("mintA")));
+    const mintB = new PublicKey(String(form.get("mintB")));
+
+    return program.methods
+      .make(
+        new BN(Date.now()),
+        new BN(Math.round(Number(form.get("offered")) * UNIT)),
+        new BN(Math.round(Number(form.get("wanted")) * UNIT)),
+      )
+      .accountsPartial({
+        maker: wallet.publicKey,
+        mintA,
+        mintB,
+        makerAtaA: getAssociatedTokenAddressSync(mintA, wallet.publicKey),
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .rpc();
+  }
+```
+
+`seed` lấy giờ hiện tại cho khỏi trùng. Escrow PDA và vault không cần điền vì Anchor tự tính từ IDL. Lúc này `pnpm run build` báo `'make' is declared but its value is never read`; hết lỗi sau bước 3d.
+
+### 3c. Hàm `run`
+
+Thêm ngay dưới dòng import đầu tiên:
+
+```tsx
+import type { FormEvent } from "react";
+```
+
+Thêm dưới dòng `type Offer = …`:
+
+```tsx
+type Tx = { message: string; style: string; signature?: string };
+```
+
+Thêm dưới dòng `const [offers, …]`:
+
+```tsx
+  const [tx, setTx] = useState<Tx>();
+  const [busy, setBusy] = useState(false);
+```
+
+Thêm ngay trước `function make`:
+
+```tsx
+  async function run(send: () => Promise<string>) {
+    setBusy(true);
+    setTx({ message: "Đang chờ ví ký và mạng xác nhận", style: "border-sol-purple/80" });
+    try {
+      const signature = await send();
+      await load();
+      setTx({ message: "Giao dịch đã được xác nhận", style: "border-sol-green/50", signature });
+    } catch (error) {
+      setTx({ message: String(error), style: "border-danger/50 text-danger" });
+    }
+    setBusy(false);
+  }
+```
+
+`run` dùng chung cho cả 3 nút: báo đang chờ, gửi, đọc lại danh sách sau khi mạng xác nhận, rồi báo kết quả. `busy` khóa nút để không gửi 2 lần.
+
+### 3d. Form và thẻ giao dịch
+
+Thêm ngay trước `return (` cuối component:
+
+```tsx
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    run(() => make(form));
+  }
+```
+
+Trong `return`, thêm ngay trước dòng `{offers.length === 0 && …}`:
+
+```tsx
+      {tx && (
+        <div className={`card flex items-center justify-between gap-4 p-6 ${tx.style}`}>
+          <div>
+            <span className="tag">Giao dịch</span>
+            <p className="mt-2">{tx.message}</p>
+          </div>
+          {tx.signature && (
+            <a
+              href={`https://explorer.solana.com/tx/${tx.signature}?cluster=devnet`}
+              target="_blank"
+              className="pill font-mono"
+            >
+              {tx.signature.slice(0, 4)}…{tx.signature.slice(-4)} · Explorer ↗
+            </a>
+          )}
+        </div>
+      )}
+      <form onSubmit={submit} className="card p-6">
+        <span className="tag">Tạo offer</span>
+        <div className="my-4 grid grid-cols-[2fr_1fr] gap-4">
+          <label className="tag">
+            Mint A (bạn gửi)
+            <input name="mintA" placeholder="Địa chỉ mint" required className="input" />
+          </label>
+          <label className="tag">
+            Số lượng A
+            <input name="offered" placeholder="100" required className="input" />
+          </label>
+          <label className="tag">
+            Mint B (bạn muốn nhận)
+            <input name="mintB" placeholder="Địa chỉ mint" required className="input" />
+          </label>
+          <label className="tag">
+            Số lượng B
+            <input name="wanted" placeholder="250" required className="input" />
+          </label>
+        </div>
+        <button disabled={busy} className="pill pill-white">
+          Khóa token A và tạo offer
+        </button>
+      </form>
+```
+
+`pnpm run build` hết lỗi. Thử trên trang:
+
+1. Điền `MINT_A`, số lượng `0`, `MINT_B`, số lượng `2.5` rồi bấm **Khóa token A và tạo offer**. Thẻ viền đỏ hiện `Error Message: Số lượng offer và wanted phải lớn hơn 0.`, đúng dòng chữ bạn viết trong program ở Module 8.
+2. Sửa `0` thành `100`, bấm lại và duyệt trong Phantom. Thẻ viền xanh **Giao dịch đã được xác nhận**, danh sách có offer `100 → 2.5`. Bấm **Explorer ↗** để xem giao dịch trên Devnet.
+
+<a id="fe-4"></a>
+## Bước 4 — Hoàn lại
+
+**Khái niệm:** [hoàn lại và nhận offer](./lessons.md#95-hoàn-lại-và-nhận-offer)
+
+Trong `src/Offers.tsx`, thêm ngay trước `return (` cuối component:
+
+```tsx
+  function refund(offer: Offer) {
+    const { mintA } = offer.account;
+
+    return program.methods
+      .refund()
+      .accountsPartial({
+        maker: wallet.publicKey,
+        escrow: offer.publicKey,
+        mintA,
+        makerAtaA: getAssociatedTokenAddressSync(mintA, wallet.publicKey),
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .rpc();
+  }
+```
+
+Nhãn của offer: trong khung offer, thêm sau ô **Maker nhận**, ngay trước `</div>` đóng hàng trên:
+
+```tsx
+            <span className={`pill ml-auto ${mine.includes(offer) ? "pill-purple" : "pill-green"}`}>
+              {mine.includes(offer) ? "Offer của bạn" : "Đang mở"}
+            </span>
+```
+
+Nút hoàn lại: thêm ngay dưới dòng `<code …>maker …</code>`:
+
+```tsx
+            {mine.includes(offer) && (
+              <button disabled={busy} onClick={() => run(() => refund(offer))} className="pill">
+                Hoàn lại token A
+              </button>
+            )}
+```
+
+Offer của bạn có nhãn tím và nút **Hoàn lại token A**. Bấm rồi duyệt: offer biến mất, 100 token A về lại ví.
+
+<a id="fe-5"></a>
+## Bước 5 — Nhận offer
+
+**Khái niệm:** [hoàn lại và nhận offer](./lessons.md#95-hoàn-lại-và-nhận-offer)
+
+### 5a. Hàm `take`
+
+Thay dòng import của `@solana/spl-token`:
+
+```tsx
+import {
+  createAssociatedTokenAccountIdempotentInstruction,
+  getAssociatedTokenAddressSync,
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
+```
+
+Thêm ngay trước `return (` cuối component:
+
+```tsx
+  function take(offer: Offer) {
+    const { maker, mintA, mintB } = offer.account;
+    const taker = wallet.publicKey;
+    const takerAtaA = getAssociatedTokenAddressSync(mintA, taker);
+    const takerAtaB = getAssociatedTokenAddressSync(mintB, taker);
+    const makerAtaB = getAssociatedTokenAddressSync(mintB, maker);
+
+    return program.methods
+      .take()
+      .accountsPartial({
+        taker,
+        maker,
+        escrow: offer.publicKey,
+        mintA,
+        mintB,
+        takerAtaA,
+        takerAtaB,
+        makerAtaB,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .preInstructions([
+        createAssociatedTokenAccountIdempotentInstruction(taker, takerAtaA, taker, mintA),
+        createAssociatedTokenAccountIdempotentInstruction(taker, makerAtaB, maker, mintB),
+      ])
+      .rpc();
+  }
+```
+
+Người nhận có thể chưa có token account A, người tạo có thể chưa có token account B. Hai instruction chạy trước sẽ tạo chúng, có rồi thì bỏ qua. Tất cả nằm trong một giao dịch, ký một lần.
+
+### 5b. Nút nhận
+
+Thêm ngay dưới khối nút **Hoàn lại token A**:
+
+```tsx
+            {!mine.includes(offer) && (
+              <button disabled={busy} onClick={() => run(() => take(offer))} className="pill pill-white">
+                Nhận offer
+              </button>
+            )}
+```
+
+`pnpm run build` không lỗi. `src/Offers.tsx` giờ giống bản `final`.
+
+### 5c. Hai ví đổi token cho nhau
+
+1. Với account 1, tạo lại offer `100` đổi `2.5`.
+2. Đổi Phantom sang account 2. Trên trang bấm nút ví, chọn **Disconnect** rồi kết nối lại.
+3. Offer giờ có nhãn xanh **Đang mở** và nút **Nhận offer**. Bấm rồi duyệt: offer biến mất.
+
+Kiểm tra số dư ở terminal của `escrow`:
 
 ```bash
-pnpm test
-pnpm build
+spl-token balance $MINT_A --owner $TAKER
+spl-token balance $MINT_B --owner $MAKER
 ```
 
-Cần thấy `Tests  6 passed (6)` và `✓ built in …` (có cảnh báo chunk lớn hơn 500 kB, bỏ qua được).
+Kết quả là `100` và `2.5`.
 
-### 6d. Vote thật trên Devnet
+## Khi gặp lỗi
 
-Poll `Solana Bootcamp` do bộ test Module 6 tạo chỉ mở 10 phút. Mở terminal thứ hai, tạo poll mới:
-
-```bash
-cd ~/code/bootcamp-labs/voting
-anchor test --provider.cluster devnet --skip-deploy
-```
-
-Cần thấy `8 passing`. Quay lại trình duyệt, tải lại trang, kết nối Phantom. Ở poll `Solana Bootcamp` mới nhất, bấm `Candidate A: 1`, duyệt giao dịch trong Phantom:
-
-- trong lúc chờ ký và chờ xác nhận, mọi nút vote bị mờ và hiện **Đang chờ wallet ký** rồi **Đang xác nhận transaction**;
-- xác nhận xong, nút thành `Candidate A: 2`, hiện **Vote đã được xác nhận** và link **Xem transaction** mở Explorer ở `cluster=devnet`;
-- tải lại trang, số phiếu vẫn là 2 vì được đọc lại từ chain.
-
-### 6e. Các đường lỗi
-
-- Bấm `Candidate A: 2` lần nữa: giao dịch bị từ chối vì VoteReceipt của ví này đã tồn tại; trang hiện lỗi, số phiếu giữ nguyên.
-- Ở poll `Poll khác` (chưa tới giờ mở), bấm `Candidate B: 0`: trang hiện lỗi chứa `Poll chưa bắt đầu`.
-- Bấm vote ở một poll khác rồi bấm **Từ chối** trong Phantom: trang hiện lỗi từ chối ký, không tải lại danh sách.
-
-Không bấm lại tự động khi lỗi: chỉ bấm lại khi biết giao dịch chưa được thực thi ([lesson 9.10](./lessons.md#910-failed-transaction-ux)).
+| Hiện tượng | Nguyên nhân và cách sửa |
+| --- | --- |
+| Trang trắng, console báo `Buffer is not defined` | `import "./polyfills.ts"` chưa phải dòng đầu tiên của `src/main.tsx` |
+| Build báo không tìm thấy `./idl/escrow.json` | Chưa chép IDL, làm lại bước 2c |
+| Số dư của mint là 0 trong khi vừa mint | Phantom đang ở mạng khác, hoặc mint cho sai địa chỉ; kiểm tra Testnet Mode và biến `MAKER`, `TAKER` |
+| Thẻ đỏ báo `This program may not be used for executing instructions` hoặc program không tồn tại | IDL có Program ID khác bản đã deploy; chép lại IDL sau khi deploy |
+| Thẻ đỏ báo người dùng từ chối | Bạn bấm từ chối trong Phantom; bấm lại nút là được |
+| Danh sách đứng ở 0, console báo lỗi `429` | RPC công khai của Devnet đang giới hạn số lần gọi; chờ một lát rồi tải lại trang |

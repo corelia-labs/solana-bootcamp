@@ -83,6 +83,9 @@ run_pnpm projects/token-basics/final test
 run_pnpm projects/escrow/final test
 run_pnpm projects/voting-app/frontend/final test
 pnpm --dir projects/voting-app/frontend/final run build
+# Escrow Frontend cần IDL do `anchor test` của escrow/final vừa build ra.
+cp projects/escrow/final/target/idl/escrow.json projects/escrow/final/target/types/escrow.ts projects/escrow/frontend/final/src/idl/
+run_pnpm projects/escrow/frontend/final run build
 run_pnpm projects/stablecoin-lite/final test
 run_pnpm projects/simple-amm/final test
 run_pnpm projects/x402-paywall/final test

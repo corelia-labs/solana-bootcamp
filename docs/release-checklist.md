@@ -16,7 +16,7 @@ Checklist này dùng trước khi instructor thu hình hoặc phát hành một 
 - [ ] Module 1: đúng baseline, build/test local, deploy/upgrade cùng Program ID, IDL init/upgrade/fetch và test Devnet có Explorer link/log sau upgrade.
 
 - [ ] Module 5: PDA Counter test lab chạy từ starter và học viên phân biệt logic/constraint/integration test.
-- [ ] Module 9: wallet disconnect, reject signature, failed confirmation, refetch và Explorer URL đúng cluster.
+- [ ] Module 9: Escrow Frontend build được với IDL của Escrow `final`; trên Devnet thử nối ví, từ chối ký, số lượng 0, `make`, `refund`, `take` bằng ví thứ 2 và Explorer URL đúng cluster.
 - [ ] Module 10: Stablecoin integration test gồm role, pause, allowance/cap và burn.
 - [ ] Module 11: AMM integration test gồm liquidity, swap, slippage và account mismatch.
 - [ ] Module 15: x402 v2 (header PAYMENT-*, CAIP-2), so khớp accepted, replay, đồng thời, facilitator timeout; thử start:server/start:client trên Devnet.

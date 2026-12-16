@@ -884,7 +884,7 @@ Cần thấy `8 passing`. Mở [Explorer Devnet](https://explorer.solana.com/?cl
 
 **Khái niệm:** [frontend](./lessons.md#610-frontend)
 
-[Voting Frontend](../../projects/voting-app/frontend/README.md) là project của Module 9; ở đây chỉ chạy thử bản `final` với program của bạn. Poll do bộ test tạo chỉ mở 10 phút, nên chạy lại test Devnet ngay trước khi vote. Thay `~/code/solana-bootcamp` bằng nơi bạn clone repo; chưa clone thì chạy `git clone --depth 1 https://github.com/corelia-academy/solana-bootcamp.git ~/code/solana-bootcamp` trước khi chạy test, để thời gian clone không ăn vào 10 phút của poll:
+[Voting Frontend](../../projects/voting-app/frontend/README.md) là frontend mẫu của Voting App; Module 9 sẽ dạy viết frontend, cho Escrow. Ở đây chỉ chạy thử bản `final` với program của bạn. Poll do bộ test tạo chỉ mở 10 phút, nên chạy lại test Devnet ngay trước khi vote. Thay `~/code/solana-bootcamp` bằng nơi bạn clone repo; chưa clone thì chạy `git clone --depth 1 https://github.com/corelia-academy/solana-bootcamp.git ~/code/solana-bootcamp` trước khi chạy test, để thời gian clone không ăn vào 10 phút của poll:
 
 ```bash
 anchor test --provider.cluster devnet --skip-deploy

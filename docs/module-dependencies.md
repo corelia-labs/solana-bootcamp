@@ -11,7 +11,7 @@
 | 6 | Module 4–5 | Voting program và IDL |
 | 7 | Module 3, 5 | SPL Token client lab |
 | 8 | Module 4, 7 | Escrow token program |
-| 9 | Module 6 | Voting frontend |
+| 9 | Module 7–8 | Escrow frontend |
 | 10 | Module 7–9 | Stablecoin Lite |
 | 11 | Module 7–10 | Simple AMM |
 | 12 | Module 3, 5 | Privacy/ZK lab tự chọn |

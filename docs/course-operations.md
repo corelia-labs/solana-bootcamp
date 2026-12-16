@@ -19,7 +19,7 @@ GitHub repo cung cấp docs cập nhật, code thực hành và checklist. Sau m
 | Nền tảng | 2–3 | Rust Poll Counter, Solana mental model | 6–8 giờ |
 | Anchor và testing | 4–5 | PDA Counter cùng test matrix | 6–8 giờ |
 | Core projects | 6–8 | Voting, SPL Token, Escrow | 12–16 giờ |
-| Client và DeFi | 9–11 | Voting Frontend, Stablecoin, AMM | 12–16 giờ |
+| Client và DeFi | 9–11 | Escrow Frontend, Stablecoin, AMM | 12–16 giờ |
 | Nhánh tự chọn | chọn 12, 13 hoặc 14 | Một optional lab hoàn chỉnh | 3–5 giờ |
 | Automation | 15–17 | x402, MCP, AI Agent | 10–14 giờ |
 | Production | 18 | Security checklist và capstone | 4–6 giờ |
