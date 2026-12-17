@@ -4,9 +4,14 @@ Project của Module 9: trang web gọi program [Escrow](../README.md) của Mod
 
 ![Frontend flow](../../../notes/images/frontend-flow.png)
 
-- [Final](./final/README.md)
+| Trạng thái | Hết bước | Trang làm được gì |
+| --- | --- | --- |
+| [Starter](./starter/README.md) | 0 | Project React, Vite và Tailwind CSS trống |
+| [Checkpoint 1](./checkpoint-1/README.md) | 1 | Kết nối Phantom |
+| [Checkpoint 2](./checkpoint-2/README.md) | 3 | Đọc danh sách và tạo offer |
+| [Final](./final/README.md) | 5 | Hoàn lại và nhận offer |
 
-Project này chỉ có bản `final` để đối chiếu. [Code-along Module 9](../../../curriculum/module-09-frontend/code-along.md) dựng nó từ thư mục trống, theo docs chính thức của từng công cụ.
+Số bước theo [code-along Module 9](../../../curriculum/module-09-frontend/code-along.md), bài dựng project từ thư mục trống theo docs chính thức của từng công cụ. Muốn bỏ qua phần cài đặt thì bắt đầu từ `starter`; checkpoint dùng khi bị kẹt.
 
 ## Gọi program
 

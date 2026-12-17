@@ -1,6 +1,6 @@
 # Escrow Frontend — Code-along từng bước
 
-Bài này viết [Escrow Frontend](../../projects/escrow/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Cách làm lấy từ docs Vite, Tailwind CSS, Solana và Anchor. Bước cuối ra đúng code [`final`](../../projects/escrow/frontend/final/README.md): 4 file code, 1 file CSS và `index.html`.
+Bài này viết [Escrow Frontend](../../projects/escrow/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Cách làm lấy từ docs Vite, Tailwind CSS, Solana và Anchor. Bước cuối ra đúng code [`final`](../../projects/escrow/frontend/final/README.md): 4 file code, 1 file CSS và `index.html`. Có thêm ba mốc để đối chiếu khi bị kẹt: [`starter`](../../projects/escrow/frontend/starter/README.md) (hết Bước 0), [`checkpoint-1`](../../projects/escrow/frontend/checkpoint-1/README.md) (hết Bước 1) và [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md) (hết Bước 3).
 
 Cần chuẩn bị:
 
@@ -106,7 +106,7 @@ Trong `src/App.tsx`, đổi dòng `return` thành:
   return <h1 className="text-3xl font-bold underline">Solana Escrow</h1>;
 ```
 
-`pnpm dev`: chữ to, đậm, có gạch chân. Xóa class `underline` rồi lưu, gạch chân mất ngay mà trang không tải lại.
+`pnpm dev`: chữ to, đậm, có gạch chân. Xóa class `underline` rồi lưu, gạch chân mất ngay mà trang không tải lại. Gõ lại `underline` thì project giống [`starter`](../../projects/escrow/frontend/starter/README.md).
 
 <a id="fe-1"></a>
 ## Bước 1 — Kết nối ví Phantom
@@ -300,6 +300,8 @@ pnpm dev
 
 Trang nền đen, tiêu đề chuyển màu, nút **Select Wallet** ở góc phải. Bấm nút, chọn Phantom, duyệt kết nối: nút đổi thành địa chỉ ví rút gọn. Trang chỉ biết địa chỉ này; private key vẫn nằm trong Phantom.
 
+Project giờ giống [`checkpoint-1`](../../projects/escrow/frontend/checkpoint-1/README.md).
+
 <a id="fe-2"></a>
 ## Bước 2 — Đưa Escrow lên Devnet và đọc offer
 
@@ -325,7 +327,7 @@ spl-token create-token --decimals 6
 spl-token create-token --decimals 6
 ```
 
-Điền 2 địa chỉ mint vừa in và 2 địa chỉ account trong Phantom:
+Mỗi lệnh in một dòng `Address:`. Địa chỉ của lệnh đầu là `MINT_A`, của lệnh sau là `MINT_B`. `MAKER` và `TAKER` là địa chỉ account 1 và account 2 trong Phantom. Điền 4 địa chỉ rồi chạy:
 
 ```bash
 MINT_A=ĐỊA_CHỈ_MINT_1
@@ -648,6 +650,8 @@ Trong `return`, thêm ngay trước dòng `{offers.length === 0 && …}`:
 
 1. Điền `MINT_A`, số lượng `0`, `MINT_B`, số lượng `2.5` rồi bấm **Khóa token A và tạo offer**. Thẻ viền đỏ hiện `Error Message: Số lượng offer và wanted phải lớn hơn 0.`, đúng dòng chữ bạn viết trong program ở Module 8.
 2. Sửa `0` thành `100`, bấm lại và duyệt trong Phantom. Thẻ viền xanh **Giao dịch đã được xác nhận**, danh sách có offer `100 → 2.5`. Bấm **Explorer ↗** để xem giao dịch trên Devnet.
+
+Project giờ giống [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md).
 
 <a id="fe-4"></a>
 ## Bước 4 — Hoàn lại
