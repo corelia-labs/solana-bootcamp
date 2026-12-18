@@ -10,7 +10,7 @@ Trang kết nối được Phantom trên Devnet. Đây là kết quả sau Bư�
 
 ## Học viên cần làm
 
-Deploy Escrow, chép IDL, đọc danh sách offer theo [Bước 2](../../../../curriculum/module-09-frontend/code-along.md#fe-2), rồi tạo offer theo [Bước 3](../../../../curriculum/module-09-frontend/code-along.md#fe-3).
+Deploy Escrow, chép IDL, đọc danh sách offer theo [Bước 2](../../../../curriculum/module-09-frontend/code-along.md#fe-2),.
 
 ## Chạy và kiểm tra
 

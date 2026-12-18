@@ -1,20 +1,20 @@
-# Checkpoint 2 — Đọc và tạo offer
+# Checkpoint 2 — Đọc offer
 
 ## Mục tiêu state
 
-Trang đọc được offer trên Devnet và tạo offer bằng `make`. Đây là kết quả sau Bước 3 của code-along.
+Trang gọi được program Escrow trên Devnet và hiện danh sách offer đang mở. Đây là kết quả sau Bước 2 của code-along.
 
 ## Phần đã có
 
-`src/Offers.tsx` có `Program`, danh sách offer, form, hàm `make`, và hàm `run` lo trạng thái chờ, thành công, lỗi.
+`src/Offers.tsx` tạo `Program` từ IDL, đọc mọi offer bằng `program.account.escrow.all()` và hiện 3 ô thống kê cùng danh sách offer. `src/App.tsx` chỉ hiện `Offers` khi đã kết nối ví.
 
 ## Học viên cần làm
 
-Thêm `refund` theo [Bước 4](../../../../curriculum/module-09-frontend/code-along.md#fe-4) và `take` theo [Bước 5](../../../../curriculum/module-09-frontend/code-along.md#fe-5).
+Tạo offer bằng `make` theo [Bước 3](../../../../curriculum/module-09-frontend/code-along.md#fe-3).
 
 ## Chạy và kiểm tra
 
-Cần Escrow đã build và deploy lên Devnet, và 2 mint thử theo [Bước 2](../../../../curriculum/module-09-frontend/code-along.md#fe-2). Đổi `~/code/bootcamp-labs/escrow` nếu project nằm chỗ khác:
+Cần Escrow đã build và deploy lên Devnet theo [Bước 2](../../../../curriculum/module-09-frontend/code-along.md#fe-2). Đổi `~/code/bootcamp-labs/escrow` nếu project nằm chỗ khác:
 
 ```bash
 cp ~/code/bootcamp-labs/escrow/target/idl/escrow.json ~/code/bootcamp-labs/escrow/target/types/escrow.ts src/idl/
@@ -23,4 +23,4 @@ pnpm run build
 pnpm dev
 ```
 
-Nhập số lượng 0 thì thấy lỗi của program. Nhập đúng thì offer mới hiện trong danh sách và có link Explorer.
+Kết nối ví: trang hiện 3 ô **Offer đang mở**, **Của bạn**, **Ví** và khung **Chưa có offer nào đang mở.**

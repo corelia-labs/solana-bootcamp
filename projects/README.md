@@ -20,7 +20,7 @@
 
 ## Bốn trạng thái của project
 
-Mỗi project gồm `starter`, `checkpoint-1`, `checkpoint-2` và `final`. Bắt đầu tại `starter`; chỉ dùng checkpoint để phục hồi khi bị kẹt và mở `final` sau khi đã hoàn thành bài. Các TODO và test được skip trong starter là có chủ ý theo tiến độ học.
+Mỗi project gồm `starter`, `checkpoint-1`, `checkpoint-2` và `final`; Escrow Frontend có thêm `checkpoint-3` để mỗi bài trong video kết thúc ở một mốc. Bắt đầu tại `starter`; chỉ dùng checkpoint để phục hồi khi bị kẹt và mở `final` sau khi đã hoàn thành bài. Các TODO và test được skip trong starter là có chủ ý theo tiến độ học.
 
 ## Artifact kỹ thuật và hình ảnh bắt buộc
 
