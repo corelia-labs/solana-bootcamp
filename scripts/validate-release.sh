@@ -55,7 +55,7 @@ end
 [[ -z "$(find . -type d -name tests -empty -not -path '*/node_modules/*')" ]]
 [[ -z "$(rg -n '[[:blank:]]+$' --glob '!**/node_modules/**' --glob '!**/target/**' --glob '!**/dist/**' . || true)" ]]
 
-for readme in projects/*/{starter,checkpoint-1,checkpoint-2,final}/README.md projects/*/{frontend,indexer}/{starter,checkpoint-1,checkpoint-2,final}/README.md; do
+for readme in projects/*/{starter,checkpoint-1,checkpoint-2,final}/README.md projects/*/{frontend,indexer}/{starter,checkpoint-1,checkpoint-2,final}/README.md projects/escrow/frontend/checkpoint-3/README.md; do
   [[ -f "$readme" ]] || continue
   for heading in "Mục tiêu state" "Phần đã có" "Học viên cần làm" "Chạy và kiểm tra"; do
     rg -qF "## $heading" "$readme" || { echo "$readme thiếu '$heading'" >&2; exit 1; }

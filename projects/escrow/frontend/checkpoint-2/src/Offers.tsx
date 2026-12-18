@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
-import { AnchorProvider, BN, Program } from "@anchor-lang/core";
+import { AnchorProvider, Program } from "@anchor-lang/core";
 import type { IdlAccounts, ProgramAccount } from "@anchor-lang/core";
-import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { useConnection } from "@solana/wallet-adapter-react";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
 import idl from "./idl/escrow.json";
 import type { Escrow } from "./idl/escrow.ts";
 
 type Offer = ProgramAccount<IdlAccounts<Escrow>["escrow"]>;
-type Tx = { message: string; style: string; signature?: string };
 
 // Cả 2 mint của bài đều có 6 decimals
 const UNIT = 1_000_000;
@@ -26,8 +22,6 @@ export function Offers({ wallet }: { wallet: AnchorWallet }) {
   const program = new Program<Escrow>(idl as Escrow, provider);
 
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [tx, setTx] = useState<Tx>();
-  const [busy, setBusy] = useState(false);
   const mine = offers.filter((offer) => offer.account.maker.equals(wallet.publicKey));
 
   async function load() {
@@ -37,45 +31,6 @@ export function Offers({ wallet }: { wallet: AnchorWallet }) {
   useEffect(() => {
     load();
   }, []);
-
-  async function run(send: () => Promise<string>) {
-    setBusy(true);
-    setTx({ message: "Đang chờ ví ký và mạng xác nhận", style: "border-sol-purple/80" });
-    try {
-      const signature = await send();
-      await load();
-      setTx({ message: "Giao dịch đã được xác nhận", style: "border-sol-green/50", signature });
-    } catch (error) {
-      setTx({ message: String(error), style: "border-danger/50 text-danger" });
-    }
-    setBusy(false);
-  }
-
-  function make(form: FormData) {
-    const mintA = new PublicKey(String(form.get("mintA")));
-    const mintB = new PublicKey(String(form.get("mintB")));
-
-    return program.methods
-      .make(
-        new BN(Date.now()),
-        new BN(Math.round(Number(form.get("offered")) * UNIT)),
-        new BN(Math.round(Number(form.get("wanted")) * UNIT)),
-      )
-      .accountsPartial({
-        maker: wallet.publicKey,
-        mintA,
-        mintB,
-        makerAtaA: getAssociatedTokenAddressSync(mintA, wallet.publicKey),
-        tokenProgram: TOKEN_PROGRAM_ID,
-      })
-      .rpc();
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    run(() => make(form));
-  }
 
   return (
     <>
@@ -93,47 +48,6 @@ export function Offers({ wallet }: { wallet: AnchorWallet }) {
           <code className="mt-4 block text-dim">{short(wallet.publicKey)}</code>
         </div>
       </div>
-      {tx && (
-        <div className={`card flex items-center justify-between gap-4 p-6 ${tx.style}`}>
-          <div>
-            <span className="tag">Giao dịch</span>
-            <p className="mt-2">{tx.message}</p>
-          </div>
-          {tx.signature && (
-            <a
-              href={`https://explorer.solana.com/tx/${tx.signature}?cluster=devnet`}
-              target="_blank"
-              className="pill font-mono"
-            >
-              {tx.signature.slice(0, 4)}…{tx.signature.slice(-4)} · Explorer ↗
-            </a>
-          )}
-        </div>
-      )}
-      <form onSubmit={submit} className="card p-6">
-        <span className="tag">Tạo offer</span>
-        <div className="my-4 grid grid-cols-[2fr_1fr] gap-4">
-          <label className="tag">
-            Mint A (bạn gửi)
-            <input name="mintA" placeholder="Địa chỉ mint" required className="input" />
-          </label>
-          <label className="tag">
-            Số lượng A
-            <input name="offered" placeholder="100" required className="input" />
-          </label>
-          <label className="tag">
-            Mint B (bạn muốn nhận)
-            <input name="mintB" placeholder="Địa chỉ mint" required className="input" />
-          </label>
-          <label className="tag">
-            Số lượng B
-            <input name="wanted" placeholder="250" required className="input" />
-          </label>
-        </div>
-        <button disabled={busy} className="pill pill-white">
-          Khóa token A và tạo offer
-        </button>
-      </form>
       {offers.length === 0 && <p className="card p-6 text-dim">Chưa có offer nào đang mở.</p>}
       {offers.map((offer) => (
         <section key={offer.publicKey.toBase58()} className="card">

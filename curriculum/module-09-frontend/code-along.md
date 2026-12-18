@@ -1,6 +1,6 @@
 # Escrow Frontend — Code-along từng bước
 
-Bài này viết [Escrow Frontend](../../projects/escrow/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Cách làm lấy từ docs Vite, Tailwind CSS, Solana và Anchor. Bước cuối ra đúng code [`final`](../../projects/escrow/frontend/final/README.md): 4 file code, 1 file CSS và `index.html`. Có thêm ba mốc để đối chiếu khi bị kẹt: [`starter`](../../projects/escrow/frontend/starter/README.md) (hết Bước 0), [`checkpoint-1`](../../projects/escrow/frontend/checkpoint-1/README.md) (hết Bước 1) và [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md) (hết Bước 3).
+Bài này viết [Escrow Frontend](../../projects/escrow/frontend/README.md) từ một thư mục trống, theo đúng thứ tự video Module 9. Cách làm lấy từ docs Vite, Tailwind CSS, Solana và Anchor. Bước cuối ra đúng code [`final`](../../projects/escrow/frontend/final/README.md): 4 file code, 1 file CSS và `index.html`. Có thêm bốn mốc để đối chiếu khi bị kẹt: [`starter`](../../projects/escrow/frontend/starter/README.md) (hết Bước 0), [`checkpoint-1`](../../projects/escrow/frontend/checkpoint-1/README.md) (hết Bước 1), [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md) (hết Bước 2) và [`checkpoint-3`](../../projects/escrow/frontend/checkpoint-3/README.md) (hết Bước 3).
 
 Cần chuẩn bị:
 
@@ -500,6 +500,8 @@ Xóa dòng `return <p …>` và gõ vào chỗ đó:
 
 Trang hiện 3 ô **Offer đang mở**, **Của bạn**, **Ví** và khung **Chưa có offer nào đang mở.** Số trên chain là đơn vị nhỏ nhất nên phải chia cho `UNIT`. Hằng số này chỉ đúng khi cả 2 mint có 6 decimals.
 
+Project giờ giống [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md).
+
 <a id="fe-3"></a>
 ## Bước 3 — Tạo offer
 
@@ -651,7 +653,7 @@ Trong `return`, thêm ngay trước dòng `{offers.length === 0 && …}`:
 1. Điền `MINT_A`, số lượng `0`, `MINT_B`, số lượng `2.5` rồi bấm **Khóa token A và tạo offer**. Thẻ viền đỏ hiện `Error Message: Số lượng offer và wanted phải lớn hơn 0.`, đúng dòng chữ bạn viết trong program ở Module 8.
 2. Sửa `0` thành `100`, bấm lại và duyệt trong Phantom. Thẻ viền xanh **Giao dịch đã được xác nhận**, danh sách có offer `100 → 2.5`. Bấm **Explorer ↗** để xem giao dịch trên Devnet.
 
-Project giờ giống [`checkpoint-2`](../../projects/escrow/frontend/checkpoint-2/README.md).
+Project giờ giống [`checkpoint-3`](../../projects/escrow/frontend/checkpoint-3/README.md).
 
 <a id="fe-4"></a>
 ## Bước 4 — Hoàn lại
